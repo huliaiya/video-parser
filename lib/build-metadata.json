@@ -1,11 +1,11 @@
 {
-  "version": "2.41.0",
-  "buildTime": "2026-12-28T14:20:08.201Z",
-  "buildTimestamp": 1798467608306,
+  "version": "0.0.1",
+  "buildTime": "2026-12-28T16:47:27.028Z",
+  "buildTimestamp": 1798476447145,
   "name": "video-parser",
   "description": "",
   "homepage": "https://github.com/ikenxuan/kkkkkk-10086",
-  "commitHash": "8c2be4c4268ae09859249223b6439dec56c7efdd",
-  "shortCommitHash": "8c2be4c",
-  "branch": "dev"
+  "commitHash": "1f45cde9e3992e2ab4767d72d7c0e9df85a3c306",
+  "shortCommitHash": "1f45cde",
+  "branch": "master"
 }

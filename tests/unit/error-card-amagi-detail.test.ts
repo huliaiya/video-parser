@@ -170,7 +170,7 @@ describe.each(['light', 'dark'] as const)('handlerError 框架图标（%s）', (
     ['JiuLi', '/image/jiuli-logo.gif', '/image/frame-logo.png', 'h-17 w-auto object-contain', 'w-auto h-19'],
     ['TRSS-Yunzai', '/image/frame-logo.png', '/image/jiuli-logo.gif', 'h-16 w-16 object-contain rounded-[14px]', 'w-auto h-18 rounded-[16px]'],
     ['Miao-Yunzai', '/image/frame-logo.png', '/image/jiuli-logo.gif', 'h-16 w-16 object-contain rounded-[14px]', 'w-auto h-18 rounded-[16px]']
-  ])('%s 的正文版本网格和页脚使用同一图标及对应尺寸', async (poweredBy, logo, otherLogo, bodyClass, footerClass) => {
+  ])('%s 的正文版本网格使用对应图标及尺寸（共享页脚已移除）', async (poweredBy, logo, otherLogo, bodyClass, footerClass) => {
     const mocks = await importTemplate('mock.ts')
     const html = await renderCard(mocks.errorBusinessPlain, {
       scale: 1,
@@ -191,12 +191,12 @@ describe.each(['light', 'dark'] as const)('handlerError 框架图标（%s）', (
     expect(frameworkImages).toHaveLength(1)
     expect(frameworkImages[0]).toContain(`src="${logo}"`)
     expect(frameworkImages[0]).toContain(`class="${bodyClass}"`)
-    expect(pluginMarks).toHaveLength(3)
+    expect(pluginMarks).toHaveLength(1)
     expect(pluginMarks.filter(svg => svg.includes('class="h-16 w-auto"'))).toHaveLength(1)
-    expect(pluginMarks.filter(svg => svg.includes('class="w-auto h-18"'))).toHaveLength(2)
-    expect(images.some(image => image.includes(`src="${logo}"`) && image.includes(`class="${footerClass}"`))).toBe(true)
+    expect(pluginMarks.filter(svg => svg.includes('class="w-auto h-18"'))).toHaveLength(0)
+    expect(images.some(image => image.includes(`src="${logo}"`) && image.includes(`class="${footerClass}"`))).toBe(false)
     expect(html).not.toContain(otherLogo)
-    expect(html).toContain('>Power By</span>')
+    expect(html).not.toContain('>Power By</span>')
   })
 
   it('没有版本上下文时保留正文旧图标，关闭品牌页脚', async () => {

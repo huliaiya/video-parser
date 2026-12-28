@@ -3,8 +3,6 @@ import { Puzzle } from 'lucide-react'
 import React from 'react'
 
 import { DefaultLayout } from '../../../components/DefaultLayout'
-import { GlowImage } from '../../../components/GlowImage'
-import { VpLogo } from '../../../components/VpLogo'
 import type { PosterProps } from '../../../types/ctx'
 import { cn } from '../../../../utils/cn'
 import { isDark as isDarkMode } from '../../../../utils/theme'
@@ -21,7 +19,7 @@ export const VersionWarning: React.FC<PosterProps<VersionWarningData>> = (props)
 
   return (
     <DefaultLayout
-      ctx={{ ...props.ctx, version: undefined }}
+      ctx={props.ctx}
       className="relative overflow-hidden"
       style={{ backgroundColor: bgColor, height: '2450px' }}
     >
@@ -347,40 +345,6 @@ export const VersionWarning: React.FC<PosterProps<VersionWarningData>> = (props)
           </div>
         </div>
 
-        {/* 底部 */}
-        <div className="flex justify-between items-end">
-          {/* 左下角 */}
-          <div className="flex flex-col space-y-3">
-            <svg className="w-9 h-9 opacity-25" viewBox="0 0 24 24" fill="none" stroke={mutedColor} strokeWidth="1.5">
-              <path d="M12 2L22 20H2L12 2Z" />
-            </svg>
-            <svg className="w-9 h-9 opacity-40" viewBox="0 0 24 24" fill="none" stroke={mutedColor} strokeWidth="1.5">
-              <path d="M12 2L22 20H2L12 2Z" />
-            </svg>
-            <svg className="w-9 h-9 opacity-60" viewBox="0 0 24 24" fill="none" stroke={mutedColor} strokeWidth="1.5">
-              <path d="M12 2L22 20H2L12 2Z" />
-            </svg>
-            <svg className="w-9 h-9" viewBox="0 0 24 24" fill={accentColor}>
-              <path d="M12 2L22 20H2L12 2Z" />
-            </svg>
-          </div>
-
-          {/* 右下角 */}
-          <div className="flex items-end space-x-7">
-            <div className="flex flex-col items-end justify-end h-25">
-              {/* 列宽按内容收缩，截图克隆舍入宽度后会在连字符处折行，所以禁止换行 */}
-              <span className="text-[22px] font-bold tracking-widest uppercase whitespace-nowrap" style={{ color: mutedColor }}>
-                YUNZAI-PLUGIN
-              </span>
-              <span className="text-[54px] font-bold leading-none" style={{ color: accentColor }}>
-                vp
-              </span>
-            </div>
-            <GlowImage glowStrength={1} blurRadius={20}>
-              <VpLogo className="h-22 w-auto" color={accentColor} viewBox="0 0 230 221" />
-            </GlowImage>
-          </div>
-        </div>
       </div>
     </DefaultLayout>
   )

@@ -3,7 +3,6 @@ import React from 'react'
 
 import { DefaultLayout } from '../../../components/DefaultLayout'
 import { GlowImage } from '../../../components/GlowImage'
-import { VpLogo } from '../../../components/VpLogo'
 import { QRCodeWithAvatar } from '../../../components/QRCodeWithAvatar'
 import type { PosterProps } from '../../../types/ctx'
 import { isDark as isDarkMode } from '../../../../utils/theme'
@@ -27,7 +26,7 @@ export const QrLogin: React.FC<PosterProps<QrLoginData>> = React.memo((props) =>
 
   return (
     <DefaultLayout
-      ctx={{ ...props.ctx, version: undefined }}
+      ctx={props.ctx}
       className="relative overflow-hidden"
       style={{ backgroundColor: bgColor, minHeight: '2000px' }}
     >
@@ -243,37 +242,6 @@ export const QrLogin: React.FC<PosterProps<QrLoginData>> = React.memo((props) =>
           </div>
         </div>
 
-        {/* 底部装饰和 Logo */}
-        <div className="flex justify-between items-end mt-32">
-          {/* 左下角装饰 */}
-          <div className="flex flex-col space-y-3">
-            <svg className="w-12 h-12 opacity-20" viewBox="0 0 24 24" fill="none" stroke={mutedColor} strokeWidth="1.5">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-            </svg>
-            <svg className="w-12 h-12 opacity-40" viewBox="0 0 24 24" fill="none" stroke={mutedColor} strokeWidth="1.5">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-            </svg>
-            <svg className="w-12 h-12" viewBox="0 0 24 24" fill={accentColor}>
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-            </svg>
-          </div>
-
-          {/* 右下角 Logo */}
-          <div className="flex items-end gap-6">
-            <div className="flex flex-col items-end justify-end">
-              {/* 列宽按内容收缩，截图克隆舍入宽度后会在连字符处折行，所以禁止换行 */}
-              <span className="text-3xl font-bold tracking-widest uppercase leading-tight mb-1 whitespace-nowrap" style={{ color: mutedColor }}>
-                YUNZAI-PLUGIN
-              </span>
-              <span className="text-8xl font-bold leading-none" style={{ color: accentColor }}>
-                vp
-              </span>
-            </div>
-            <GlowImage glowStrength={1} blurRadius={25}>
-              <VpLogo className="w-auto h-36" color={accentColor} viewBox="0 0 230 221" />
-            </GlowImage>
-          </div>
-        </div>
       </div>
     </DefaultLayout>
   )

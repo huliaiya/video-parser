@@ -94,54 +94,28 @@ const resolveExactly = (segments: string[]) => {
 }
 
 describe('React template branding contract', () => {
-  it('keeps the plugin and framework brand pair exclusive to the shared layout footer', () => {
-    // 页脚的插件品牌图是矢量图（页脚整段照搬上游 DefaultLayout，
-    // 同时满足「页脚换成 vp 的 svg」这条要求），不用 /image/logo.png。
-    // 矢量图走共享组件，路径数据不内联在这里。
+  it('keeps the shared default layout free of any brand footer', () => {
     expect(defaultLayout).not.toContain(INLINE_PLUGIN_LOGO_PATH_DATA)
-    expect(defaultLayout).toContain("from './VpLogo'")
-    expect(countOf(defaultLayout, VP_LOGO_TAG)).toBe(1)
-    expect(defaultLayout).toContain('<VpLogo className="w-auto h-18" viewBox="0 0 230 221" />')
+    expect(defaultLayout).not.toContain("from './VpLogo'")
+    expect(defaultLayout).not.toContain(VP_LOGO_TAG)
     expect(defaultLayout).not.toContain(PLUGIN_LOGO)
+    expect(defaultLayout).not.toContain('version.poweredBy')
+    expect(defaultLayout).not.toContain('Power By')
+    expect(defaultLayout).not.toContain('YUNZAI-PLUGIN')
 
-    expect(defaultLayout).toContain('src={frameworkLogo(version.poweredBy)}')
-    expect(countOf(defaultLayout, FRAMEWORK_LOGO)).toBe(1)
-    expect(countOf(defaultLayout, '/image/jiuli-logo.gif')).toBe(1)
-    // 框架名走 version.poweredBy（本仓库填 TRSS-Yunzai / Miao-Yunzai，显示层再拆成标识与主名），不写死在模板里，
-    // 所以照搬上游也不会把 Karin 的字样带进来。
-    // 剥注释再扫：讲「这里为什么偏离上游」的注释绕不开指名框架，而注释不进渲染产物；
-    // 不剥的话正向那条会被注释里的 version.poweredBy 骗绿，负向那条会逼着注释说不清话。
-    // 负向带 /i：写死 <span>MIAO</span> 不会命中 Miao。Yunzai 只许出现在拆分正则里那一处（主名固定认它）。
-    expect(stripComments(defaultLayout)).toMatch(/version\.poweredBy/)
-    expect(stripComments(defaultLayout)).not.toMatch(/Karin|TRSS|Miao/i)
-    expect(stripComments(defaultLayout).match(/Yunzai/gi)).toEqual(['yunzai'])
-
-    // 框架图的第二处在 handlerError 正文的版本网格：那份是出错环境信息，与页脚的品牌带用途不同
+    // frameworkLogo 仍从 DefaultLayout 导出，供 handlerError 的版本网格使用
+    expect(defaultLayout).toContain('export const frameworkLogo')
     expect(filesReferencing(FRAMEWORK_LOGO)).toEqual([DEFAULT_LAYOUT])
     expect(filesReferencing('/image/jiuli-logo.gif')).toEqual([DEFAULT_LAYOUT])
     expect(templateSources.filter(({ source }) => /src=\{frameworkLogo\(/.test(source)).map(({ file }) => file).sort())
-      .toEqual([DEFAULT_LAYOUT, HANDLER_ERROR])
+      .toEqual([HANDLER_ERROR])
   })
 
-  it('renders the branded footer only when ctx.version is truthy', () => {
-    expect(defaultLayout).toMatch(/const \{ version[^}]*\} = ctx/)
-
-    // 上游页脚的外层是普通 div 而不是 <footer>，所以按 version 三元的结构定位区间，
-    // 换 wrapper 标签不会让这条契约失效。两个分隔符在文件里都只出现一次。
-    const footerStart = defaultLayout.indexOf('{version ? (')
-    const footerEnd = defaultLayout.indexOf(') : (', footerStart)
-    expect(footerStart).toBeGreaterThan(0)
-    expect(footerEnd).toBeGreaterThan(footerStart)
-
-    const footer = defaultLayout.slice(footerStart, footerEnd)
-    expect(footer).toContain(VP_LOGO_TAG)
-    expect(footer).toContain('src={frameworkLogo(version.poweredBy)}')
-
-    // ctx.version 为空时走的分支只放水印 ID，任何品牌图形出现在这里都说明页脚没被真正关掉
-    const fallback = defaultLayout.slice(footerEnd)
-    expect(fallback).not.toContain('/image/')
-    expect(fallback).not.toContain(VP_LOGO_TAG)
-    expect(fallback).not.toContain('frameworkLogo(')
+  it('renders no footer or version chrome in DefaultLayout', () => {
+    expect(defaultLayout).not.toContain('{version ? (')
+    expect(defaultLayout).not.toContain('Power By')
+    expect(defaultLayout).not.toContain(VP_LOGO_TAG)
+    expect(defaultLayout).not.toContain('h-24')
   })
 
   it('keeps one framework mark and one vector plugin mark in the error poster version grid', () => {
@@ -167,26 +141,19 @@ describe('React template branding contract', () => {
     }
   })
 
-  it('lets self-branded posters draw the plugin mark only while suppressing the footer', () => {
-    // 两张自绘页脚的海报照上游画矢量图，PNG 品牌图在模板里零引用（资源文件仍留在 resources/image）
+  it('removes the self-drawn brand footers from version warning and qrlogin', () => {
     expect(filesReferencing(PLUGIN_LOGO)).toEqual([])
 
     for (const source of [versionWarning, qrLogin]) {
-      expect(countOf(source, VP_LOGO_TAG)).toBe(1)
-    }
-
-    // 自绘页脚的模板必须同时用 ctx 覆写关掉 DefaultLayout 的页脚，否则同一张图上出现两组品牌
-    for (const source of [versionWarning, qrLogin]) {
-      expect(source).toMatch(FOOTER_SUPPRESSION)
+      expect(source).not.toContain(VP_LOGO_TAG)
+      expect(source).not.toContain('components/VpLogo')
+      expect(source).not.toContain('YUNZAI-PLUGIN')
+      expect(source).not.toMatch(FOOTER_SUPPRESSION)
       expect(source).not.toContain(FRAMEWORK_LOGO)
     }
 
     for (const source of [versionWarning, qrLogin]) {
-      // 右下角品牌名与共享页脚 Render.ts 的 pluginName 同为 vp；顶部 tracking-[0.3em] 标签仍是全名
-      const footerName = source.match(/YUNZAI-PLUGIN\s*<\/span>\s*<span[^>]*>\s*([^<]*?)\s*<\/span>/)
-      expect(footerName?.[1]).toBe('vp')
       expect(source).toMatch(/tracking-\[0\.3em\][^>]*>\s*video-parser\s*</)
-      expect(source).toMatch(/<span className="[^"]*\bwhitespace-nowrap\b[^"]*"[^>]*>\s*YUNZAI-PLUGIN\s*</)
     }
   })
 
@@ -249,7 +216,7 @@ describe('React template branding contract', () => {
     // 正面断言只剩 qrlogin：live-photo-tip 照搬上游重写版后整张图不再写框架名，页脚那一份由
     // DefaultLayout 出（已被上面 version.poweredBy 那条守着）。反面断言两张都留着 —— 「不许把
     // Karin 的字样带进来」与自绘不自绘无关，是照搬上游时最容易漏的一条。
-    expect(qrLogin).toContain('YUNZAI-PLUGIN')
+    expect(qrLogin).not.toContain('YUNZAI-PLUGIN')
     for (const source of [qrLogin, livePhotoTip]) {
       expect(source).not.toContain('KARIN-PLUGIN')
       expect(source).not.toContain('karin-plugin-kkk')
