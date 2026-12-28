@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { CLI_TASKS } from '../../scripts/cli.ts'
+
+const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const webadapterDir = join(repositoryRoot, 'webadapter')
+const packageJson = JSON.parse(readFileSync(join(repositoryRoot, 'package.json'), 'utf8'))
+
+const isIgnoredByGit = (relativePath: string): boolean => spawnSync(
+  'git',
+  ['check-ignore', '--no-index', '--quiet', relativePath],
+  { cwd: repositoryRoot }
+).status === 0
+
+test('webadapter 产物为单文件内联 vp.html 且无额外分块资产', () => {
+  const htmlPath = join(webadapterDir, 'vp.html')
+  assert.equal(existsSync(htmlPath), true, 'webadapter/vp.html 必须存在（需先跑 pnpm web:build）')
+  assert.equal(existsSync(join(webadapterDir, 'index.js')), true, 'webadapter/index.js 必须保留')
+
+  const entries = readdirSync(webadapterDir).sort()
+  assert.deepStrictEqual(entries, ['index.js', 'vp.html', 'web'], 'webadapter/ 下只允许 index.js、vp.html 与 web 源码目录，不许出现 page.js/pages.js/assets 等分块产物')
+
+  const html = readFileSync(htmlPath, 'utf8')
+  assert.match(html, /<script\b[^>]*>[\s\S]+<\/script>/i, 'vp.html 必须包含内联脚本')
+  assert.doesNotMatch(html, /<script\b[^>]*\bsrc=/i, 'vp.html 不得包含外链 script')
+  assert.doesNotMatch(html, /<link\b[^>]*\brel=["']stylesheet["']/i, 'vp.html 不得包含外链 stylesheet')
+})
+
+test('gitignore 忽略构建产物 webadapter/vp.html 但跟踪入口 webadapter/index.js', () => {
+  assert.equal(isIgnoredByGit('webadapter/vp.html'), true, '/webadapter/vp.html 必须被 .gitignore 忽略')
+  assert.equal(isIgnoredByGit('webadapter/index.js'), false, 'webadapter/index.js 必须被 git 跟踪')
+})
+
+test('WebUI tsconfig 与构建脚本契约完整', () => {
+  const webTsconfigPath = join(webadapterDir, 'web', 'tsconfig.json')
+  assert.equal(existsSync(webTsconfigPath), true, 'webadapter/web/tsconfig.json 必须存在')
+
+  const webTsconfig = JSON.parse(readFileSync(webTsconfigPath, 'utf8'))
+  assert.equal(webTsconfig.compilerOptions?.noEmit, true)
+  assert.equal(webTsconfig.compilerOptions?.strict, true)
+
+  assert.equal(packageJson.scripts?.['web:dev'], 'node scripts/cli.ts web:dev')
+  assert.equal(packageJson.scripts?.['web:build'], 'node scripts/cli.ts web:build')
+  assert.equal(packageJson.scripts?.['typecheck:web'], 'node scripts/cli.ts typecheck:web')
+  assert.deepStrictEqual(CLI_TASKS['web:dev'], [
+    { kind: 'bin', pkg: 'vite', args: ['--config', 'webadapter/web/vite.config.ts'] }
+  ])
+  assert.deepStrictEqual(CLI_TASKS['web:build'], [
+    { kind: 'bin', pkg: 'vite', args: ['build', '--config', 'webadapter/web/vite.config.ts'] }
+  ])
+  assert.deepStrictEqual(CLI_TASKS['typecheck:web'], [
+    { kind: 'bin', pkg: 'typescript7', bin: 'tsc', args: ['-p', 'webadapter/web/tsconfig.json', '--noEmit'] }
+  ])
+})
+
+test('WebUI 发布接线与构建防清空契约', () => {
+  const viteConfig = readFileSync(join(webadapterDir, 'web', 'vite.config.ts'), 'utf8')
+  assert.match(viteConfig, /\bemptyOutDir\s*:\s*false\b/, 'webadapter/web/vite.config.ts 必须配置 emptyOutDir: false，避免清空 webadapter/index.js')
+
+  const htmlPath = join(webadapterDir, 'vp.html')
+  if (process.env.CI && !existsSync(htmlPath)) {
+    assert.fail('CI 环境下缺少 webadapter/vp.html，构建链里的 web:build 没跑')
+  }
+
+  assert.equal(
+    Array.isArray(packageJson.files) &&
+      packageJson.files.includes('webadapter/index.js') &&
+      packageJson.files.includes('webadapter/vp.html'),
+    true,
+    'package.json 的 files 必须包含 webadapter/index.js 与 webadapter/vp.html'
+  )
+  assert.equal(
+    Array.isArray(packageJson.files) && packageJson.files.includes('webadapter'),
+    false,
+    'package.json 的 files 不得包含裸 webadapter（避免把 webadapter/web 源码打进发版包）'
+  )
+})

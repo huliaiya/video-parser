@@ -1,0 +1,4 @@
+{
+  // IDE 代理：让编辑器打开 ktr/ 下文件时直接命中 contracts/tsconfig.json（含 @vp/richtext 与 ktr/template/_preview 排除）。
+  "extends": "../contracts/tsconfig.json"
+}

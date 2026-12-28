@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+}
+
+/*
+ * 页头选项分段胶囊与交互按钮动效（仅过渡具体属性，使用强 ease-out 曲线）
+ */
+:root {
+  --vp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.vp-pressable {
+  transition:
+    transform 150ms var(--vp-ease-out),
+    background-color 150ms var(--vp-ease-out),
+    color 150ms var(--vp-ease-out),
+    opacity 150ms var(--vp-ease-out);
+}
+
+.vp-pressable:active:not([data-disabled='true']):not(:disabled) {
+  transform: scale(0.97);
+}
+
+.vp-config-tabs .tabs__list-container {
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  background: color-mix(in oklab, var(--default) 52%, var(--surface));
+  padding: 3px;
+  box-shadow: inset 0 1px 1px rgb(15 23 42 / 0.03);
+}
+
+html.dark .vp-config-tabs .tabs__list-container {
+  border-color: color-mix(in oklab, var(--border) 90%, rgb(255 255 255 / 0.06));
+  background: color-mix(in oklab, var(--surface) 78%, rgb(0 0 0));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.32);
+}
+
+.vp-config-tabs .tabs__list {
+  padding: 0;
+  gap: 2px;
+}
+
+.vp-config-tabs .tabs__tab {
+  height: 32px;
+  padding-inline: 13px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  transition:
+    transform 150ms var(--vp-ease-out),
+    color 160ms var(--vp-ease-out),
+    background-color 160ms var(--vp-ease-out);
+}
+
+.vp-config-tabs .tabs__tab:hover:not([data-selected='true']):not([aria-selected='true']) {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.vp-config-tabs .tabs__tab:active {
+  transform: scale(0.97);
+}
+
+.vp-config-tabs .tabs__tab[data-selected='true'],
+.vp-config-tabs .tabs__tab[aria-selected='true'] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.vp-config-tabs .tabs__indicator {
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.08),
+    0 0 0 1px rgb(15 23 42 / 0.05);
+  transition:
+    transform 200ms var(--vp-ease-out),
+    width 200ms var(--vp-ease-out),
+    height 200ms var(--vp-ease-out);
+}
+
+html.dark .vp-config-tabs .tabs__indicator {
+  background: color-mix(in oklab, var(--default) 84%, rgb(255 255 255));
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.09);
+}
+
+.vp-config-tabs .tabs__list-container__scroll-prev,
+.vp-config-tabs .tabs__list-container__scroll-next {
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.1);
+  backdrop-filter: blur(6px);
+  transition:
+    transform 150ms var(--vp-ease-out),
+    background-color 150ms var(--vp-ease-out);
+}
+
+html.dark .vp-config-tabs .tabs__list-container__scroll-prev,
+html.dark .vp-config-tabs .tabs__list-container__scroll-next {
+  background: color-mix(in oklab, var(--default) 92%, rgb(0 0 0));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+}
+
+.vp-config-tabs .tabs__list-container__scroll-prev:active,
+.vp-config-tabs .tabs__list-container__scroll-next:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-pressable,
+  .vp-config-tabs .tabs__tab,
+  .vp-config-tabs .tabs__indicator {
+    transition-duration: 0ms;
+  }
+}
+
+@media (max-width: 767px) {
+  .drawer__dialog[data-placement='bottom'] {
+    height: var(--visual-viewport-height, 100dvh);
+    max-height: var(--visual-viewport-height, 100dvh);
+    border-radius: 0;
+  }
+}
+
+/*
+ * jsondiffpatch GitHub 风格 diff 主题。
+ * 亮色模式使用 GitHub 经典 diff 背景色，深色模式使用 GitHub dark 的暗色调。
+ * 修改项的红/绿两个值紧贴在一起，组成一个完整的圆角矩形，不使用删除线。
+ */
+html .jsondiffpatch-delta,
+html .jsondiffpatch-delta pre {
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 新增 / 修改后 */
+html .jsondiffpatch-added .jsondiffpatch-property-name,
+html .jsondiffpatch-added .jsondiffpatch-value pre,
+html .jsondiffpatch-modified .jsondiffpatch-right-value pre,
+html .jsondiffpatch-textdiff-added {
+  background: #dafbe1;
+  color: #1a7f37;
+  text-decoration: none;
+}
+
+/* 删除 / 修改前 */
+html .jsondiffpatch-deleted .jsondiffpatch-property-name,
+html .jsondiffpatch-deleted pre,
+html .jsondiffpatch-modified .jsondiffpatch-left-value pre,
+html .jsondiffpatch-textdiff-deleted {
+  background: #ffebe9;
+  color: #cf222e;
+  text-decoration: none;
+}
+
+/* 单个新增/删除值做成圆角块 */
+html .jsondiffpatch-added .jsondiffpatch-value pre,
+html .jsondiffpatch-deleted .jsondiffpatch-value pre,
+html .jsondiffpatch-added .jsondiffpatch-property-name,
+html .jsondiffpatch-deleted .jsondiffpatch-property-name,
+html .jsondiffpatch-textdiff-added,
+html .jsondiffpatch-textdiff-deleted,
+html .jsondiffpatch-moved .jsondiffpatch-moved-destination {
+  border-radius: 4px;
+}
+
+/* 修改项：红绿两个值贴在一起，组成一个整体圆角矩形，文字与边框留有空隙 */
+html .jsondiffpatch-modified .jsondiffpatch-property-name {
+  background: transparent;
+  color: var(--foreground);
+}
+
+html .jsondiffpatch-modified .jsondiffpatch-value {
+  display: inline-block;
+  margin: 0;
+}
+
+html .jsondiffpatch-modified .jsondiffpatch-left-value pre,
+html .jsondiffpatch-modified .jsondiffpatch-right-value pre {
+  border-radius: 0;
+  margin: 0;
+  padding: 0 4px;
+}
+
+html .jsondiffpatch-modified .jsondiffpatch-left-value pre {
+  border-radius: 4px 0 0 4px;
+}
+
+html .jsondiffpatch-modified .jsondiffpatch-right-value pre {
+  border-radius: 0 4px 4px 0;
+}
+
+html .jsondiffpatch-unchanged,
+html .jsondiffpatch-movedestination {
+  color: var(--muted);
+}
+
+html .jsondiffpatch-moved .jsondiffpatch-moved-destination {
+  background: #fff8c5;
+  color: #7d4e00;
+}
+
+html .jsondiffpatch-error {
+  background: var(--danger);
+  color: var(--danger-foreground);
+}
+
+/* 深色模式 */
+html.dark .jsondiffpatch-added .jsondiffpatch-property-name,
+html.dark .jsondiffpatch-added .jsondiffpatch-value pre,
+html.dark .jsondiffpatch-modified .jsondiffpatch-right-value pre,
+html.dark .jsondiffpatch-textdiff-added {
+  background: #0f2d1c;
+  color: #3fb950;
+}
+
+html.dark .jsondiffpatch-deleted .jsondiffpatch-property-name,
+html.dark .jsondiffpatch-deleted pre,
+html.dark .jsondiffpatch-modified .jsondiffpatch-left-value pre,
+html.dark .jsondiffpatch-textdiff-deleted {
+  background: #3c1518;
+  color: #f85149;
+}
+
+html.dark .jsondiffpatch-moved .jsondiffpatch-moved-destination {
+  background: #341a00;
+  color: #d29922;
+}

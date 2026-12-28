@@ -1,0 +1,32 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "noUncheckedIndexedAccess": false,
+    "types": ["node", "react", "react-dom", "trss-yunzai"],
+    // 不设 baseUrl：TS 6.0 起已移除（TS5102），相对路径从本配置文件所在目录解析。
+    "paths": {
+      "@/*": ["../src/*"],
+      "@karinjs/template-react": ["../src/template-sdk/index.ts"],
+      "@vp/richtext": ["../src/richtext/index.ts"]
+    }
+  },
+  "include": [
+    "../src/**/*.ts",
+    "./**/*.ts",
+    "./**/*.mts",
+    "../vitest.config.ts",
+    "../scripts/**/*.ts",
+    "../karin.template.ts",
+    "../oxlint.config.ts",
+    "../eslint.config.ts",
+    "../webadapter/web/vite.config.ts",
+    "../webadapter/web/dev/**/*.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../lib"
+  ]
+}

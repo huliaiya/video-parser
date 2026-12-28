@@ -1,0 +1,33 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": false,
+    "jsx": "react-jsx",
+    "types": ["node", "react", "react-dom", "trss-yunzai"],
+    // 覆盖 contracts/、src/ 与 ktr/ 渲染契约，合并原 tsconfig.render.json 与 tsconfig.template.json。
+    "paths": {
+      "@/*": ["../src/*"],
+      "@karinjs/template-react": ["../src/template-sdk/index.ts"],
+      "@vp/richtext": ["../ktr/richtext/index.ts"]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "../src/**/*.ts",
+    "../src/**/*.tsx",
+    "../ktr/richtext/**/*.ts",
+    "../ktr/richtext/**/*.tsx",
+    "../ktr/utils/**/*.ts",
+    "../ktr/template/**/*.ts",
+    "../ktr/template/**/*.tsx"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../lib",
+    "../tests",
+    "../ktr/template/_preview"
+  ]
+}

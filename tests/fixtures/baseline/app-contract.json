@@ -1,0 +1,328 @@
+{
+  "admin": {
+    "className": "vpAdmin",
+    "name": "video-parser-设置",
+    "dsc": null,
+    "event": "message",
+    "priority": "100",
+    "rule": [
+      {
+        "reg": "/^#vp设置\\s*(LivePhoto兼容系统|LivePhoto发送方式|抖音Live图合并模式|发送视频base64|视频解析工具总开关|抖音推送二维码类型|小红书扫码登录权限|小红书自动画质大小|发送合并转发消息|抖音扫码登录权限|抖音真实评论数量|抖音收集评论图片|抖音自动画质大小|抖音视频信息形式|抖音弹幕显示区域|抖音弹幕不透明度|抖音弹幕竖屏适配|抖音弹幕视频编码|抖音推送设置权限|B站扫码登录权限|B站真实评论数量|B站收集评论图片|B站自动画质大小|B站视频信息形式|B站图文动态布局|B站弹幕显示区域|B站弹幕不透明度|B站推送设置权限|快手扫码登录权限|小红书楼中楼条数|放出API服务|API服务端口|抖音楼中楼条数|抖音自动分辨率|小红书解析开关|小红书评论数量|小红书画质偏好|群文件上传阈值|自定义优先级|缓存孤儿时限|缓存历史时限|媒体保留时长|缓存文件上限|缓存容量上限|缓存清扫间隔|调试保留时长|调试文件上限|调试容量上限|自动检查更新|转发节点署名|封面氛围强度|封面边缘压色|封面中部压色|渲染等待时间|扫码登录地址|抖音解析开关|抖音评论数量|抖音高清语音|抖音画质偏好|抖音文本模式|抖音烧录弹幕|抖音弹幕字号|抖音推送开关|抖音推送解析|抖音推送日志|抖音推送画质|抖音推送大小|B站解析开关|B站评论数量|B站内容优先|B站画质偏好|B站烧录弹幕|B站弹幕字号|B站推送开关|B站推送解析|B站推送日志|B站推送画质|B站推送大小|快手解析开关|快手解析提示|快手评论解析|快手评论数量|视频发送方式|图片发送方式|视频上传拦截|视频拦截阈值|触发压缩阈值|使用文件上传|下载速度限制|断流自动降速|最低下载速度|请求超时时间|解析并发数|压缩后的值|默认解析|解析提示|表情回应|缓存删除|渲染主题|渲染精度|分页渲染|分页高度|抖音推送|B站推送|压缩视频|下载限速|代理开关|优先级)\\s*(.*)$/i",
+        "regType": "RegExp",
+        "fnc": "ConfigSetting",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#vp设置$/",
+        "regType": "RegExp",
+        "fnc": "index_Settings",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?vp删除缓存$/",
+        "regType": "RegExp",
+        "fnc": "deltemp",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?vp重载$/",
+        "regType": "RegExp",
+        "fnc": "hotReload",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#vp设置(?!\\s*(?:LivePhoto兼容系统|LivePhoto发送方式|抖音Live图合并模式|发送视频base64|视频解析工具总开关|抖音推送二维码类型|小红书扫码登录权限|小红书自动画质大小|发送合并转发消息|抖音扫码登录权限|抖音真实评论数量|抖音收集评论图片|抖音自动画质大小|抖音视频信息形式|抖音弹幕显示区域|抖音弹幕不透明度|抖音弹幕竖屏适配|抖音弹幕视频编码|抖音推送设置权限|B站扫码登录权限|B站真实评论数量|B站收集评论图片|B站自动画质大小|B站视频信息形式|B站图文动态布局|B站弹幕显示区域|B站弹幕不透明度|B站推送设置权限|快手扫码登录权限|小红书楼中楼条数|放出API服务|API服务端口|抖音楼中楼条数|抖音自动分辨率|小红书解析开关|小红书评论数量|小红书画质偏好|群文件上传阈值|自定义优先级|缓存孤儿时限|缓存历史时限|媒体保留时长|缓存文件上限|缓存容量上限|缓存清扫间隔|调试保留时长|调试文件上限|调试容量上限|自动检查更新|转发节点署名|封面氛围强度|封面边缘压色|封面中部压色|渲染等待时间|扫码登录地址|抖音解析开关|抖音评论数量|抖音高清语音|抖音画质偏好|抖音文本模式|抖音烧录弹幕|抖音弹幕字号|抖音推送开关|抖音推送解析|抖音推送日志|抖音推送画质|抖音推送大小|B站解析开关|B站评论数量|B站内容优先|B站画质偏好|B站烧录弹幕|B站弹幕字号|B站推送开关|B站推送解析|B站推送日志|B站推送画质|B站推送大小|快手解析开关|快手解析提示|快手评论解析|快手评论数量|视频发送方式|图片发送方式|视频上传拦截|视频拦截阈值|触发压缩阈值|使用文件上传|下载速度限制|断流自动降速|最低下载速度|请求超时时间|解析并发数|压缩后的值|默认解析|解析提示|表情回应|缓存删除|渲染主题|渲染精度|分页渲染|分页高度|抖音推送|B站推送|压缩视频|下载限速|代理开关|优先级))(?!\\s*推送机器人)(?!\\s*(?:抖音|[Bb]站|快手|小红书)ck$)\\s*\\S.*$/i",
+        "regType": "RegExp",
+        "fnc": "settingNotFound",
+        "permission": "master"
+      }
+    ],
+    "task": []
+  },
+  "cookie": {
+    "className": "vpCookie",
+    "name": "video-parser-ck管理",
+    "dsc": "平台 cookie 录入、扫码登录与 B站登录态续期",
+    "event": "message",
+    "priority": "100",
+    "rule": [
+      {
+        "reg": "/^#?(vp)?\\s*设置(?<platform>抖音|\\s*[Bb]站|快手|小红书)ck$/i",
+        "regType": "RegExp",
+        "fnc": "setCookie",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?(vp)?\\s*[Bb]站\\s*(扫码)?\\s*登录$/i",
+        "regType": "RegExp",
+        "fnc": "loginBilibili",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?(vp)?\\s*抖音(扫码)?\\s*登录$/i",
+        "regType": "RegExp",
+        "fnc": "loginDouyin",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?(vp)?\\s*[Bb]站\\s*(登录态)?\\s*(续期|刷新)$/i",
+        "regType": "RegExp",
+        "fnc": "refreshBilibili",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?(vp)?\\s*快手(扫码)?\\s*登录$/i",
+        "regType": "RegExp",
+        "fnc": "loginKuaishou",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?(vp)?\\s*小红书(扫码)?\\s*登录$/i",
+        "regType": "RegExp",
+        "fnc": "loginXiaohongshu",
+        "permission": "master"
+      }
+    ],
+    "task": []
+  },
+  "help": {
+    "className": "vpHelp",
+    "name": "vp帮助",
+    "dsc": null,
+    "event": "message",
+    "priority": "2000",
+    "rule": [
+      {
+        "reg": "^#?vp帮助$",
+        "regType": "string",
+        "fnc": "help",
+        "permission": null
+      },
+      {
+        "reg": "^#?vp版本$",
+        "regType": "string",
+        "fnc": "version",
+        "permission": null
+      }
+    ],
+    "task": []
+  },
+  "push": {
+    "className": "vpPush",
+    "name": "video-parser-推送功能",
+    "dsc": "推送",
+    "event": "message",
+    "priority": "500",
+    "rule": [
+      {
+        "reg": "/^#(?:设置|订阅)抖音推送/",
+        "regType": "RegExp",
+        "fnc": "setdyPush",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#(?:设置|订阅)[bB]站推送/",
+        "regType": "RegExp",
+        "fnc": "setbiliPush",
+        "permission": "all"
+      },
+      {
+        "reg": "/^#(抖音|[bB]站)(全部)?强制推送/",
+        "regType": "RegExp",
+        "fnc": "forcePush",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#?(抖音|[bB]站)推送列表$/",
+        "regType": "RegExp",
+        "fnc": "pushlist",
+        "permission": null
+      },
+      {
+        "reg": "/^#vp设置推送机器人/",
+        "regType": "RegExp",
+        "fnc": "changeBotID",
+        "permission": "master"
+      },
+      {
+        "reg": "/^#vp推送全局忽略/",
+        "regType": "RegExp",
+        "fnc": "globalIgnore",
+        "permission": "master"
+      }
+    ],
+    "task": [
+      {
+        "name": "哔哩哔哩更新推送",
+        "cron": "0 */3 * * * *",
+        "log": false,
+        "fnc": "function"
+      },
+      {
+        "name": "抖音更新推送",
+        "cron": "0 */5 * * * *",
+        "log": true,
+        "fnc": "function"
+      }
+    ]
+  },
+  "qrlogin": {
+    "className": "vpQrLogin",
+    "name": "video-parser-APP扫码登录",
+    "dsc": "APP 扫码登录",
+    "event": "message",
+    "priority": "100",
+    "rule": [
+      {
+        "reg": "/^#?vp\\s*登录$/i",
+        "regType": "RegExp",
+        "fnc": "appLogin",
+        "permission": "master"
+      }
+    ],
+    "task": []
+  },
+  "statistics": {
+    "className": "vpStatistics",
+    "name": "vp解析统计",
+    "dsc": null,
+    "event": "message",
+    "priority": "2000",
+    "rule": [
+      {
+        "reg": "/^#?vp解析统计$/",
+        "regType": "RegExp",
+        "fnc": "groupStatistics",
+        "permission": null
+      },
+      {
+        "reg": "/^#?vp全局解析统计$/",
+        "regType": "RegExp",
+        "fnc": "globalStatistics",
+        "permission": "master"
+      }
+    ],
+    "task": []
+  },
+  "testPush": {
+    "className": "vpTestPush",
+    "name": "video-parser-测试推送",
+    "dsc": "测试推送",
+    "event": "message",
+    "priority": "500",
+    "rule": [
+      {
+        "reg": "/^#测试抖音(作品|喜欢列表|推荐列表|直播状态)推送/",
+        "regType": "RegExp",
+        "fnc": "testDouyinPush",
+        "permission": "master"
+      }
+    ],
+    "task": []
+  },
+  "tools": {
+    "className": "vpTools",
+    "name": "video-parser-视频功能",
+    "dsc": "视频",
+    "event": "message",
+    "priority": "500",
+    "rule": [
+      {
+        "reg": "/^#?vp录直播(?![一-龥])/",
+        "regType": "RegExp",
+        "fnc": "recordLive",
+        "permission": null
+      },
+      {
+        "reg": "/^#?(解析|vp解析|弹幕解析)(?![一-龥])/",
+        "regType": "RegExp",
+        "fnc": "prefix",
+        "permission": null
+      },
+      {
+        "reg": "/^\\[卡片消息\\]/",
+        "regType": "RegExp",
+        "fnc": "qqbotBiliCard",
+        "permission": null
+      },
+      {
+        "reg": "/(?:douyin\\.com|iesdouyin\\.com|webcast\\.amemv\\.com|aweme\\.snssdk\\.com)/i",
+        "regType": "RegExp",
+        "fnc": "douyin",
+        "permission": null
+      },
+      {
+        "reg": "/(?:bilibili\\.com|b23\\.tv|bili2233\\.cn|^BV[1-9a-zA-Z]{10}$|^av\\d+$)/i",
+        "regType": "RegExp",
+        "fnc": "bilibili",
+        "permission": null
+      },
+      {
+        "reg": "/(?:kuaishou\\.com|快手[\\s\\S]*快手)/i",
+        "regType": "RegExp",
+        "fnc": "kuaishou",
+        "permission": null
+      },
+      {
+        "reg": "/(?:xiaohongshu\\.com|xhslink\\.com|xhslink\\.cn)/i",
+        "regType": "RegExp",
+        "fnc": "xiaohongshu",
+        "permission": null
+      },
+      {
+        "reg": "/^(\\[图片\\])?$/",
+        "regType": "RegExp",
+        "fnc": "imageQrCode",
+        "permission": null
+      },
+      {
+        "reg": "/^#?BGM(\\d+)/",
+        "regType": "RegExp",
+        "fnc": "uploadRecord",
+        "permission": null
+      }
+    ],
+    "task": []
+  },
+  "update": {
+    "className": "vpUpdate",
+    "name": "vp更新",
+    "dsc": null,
+    "event": "message",
+    "priority": "1000",
+    "rule": [
+      {
+        "reg": "/^#vp更新帮助$/",
+        "regType": "RegExp",
+        "fnc": "updateHelp",
+        "permission": null
+      },
+      {
+        "reg": "/^#vp(插件)?(强制)?更新$/",
+        "regType": "RegExp",
+        "fnc": "update",
+        "permission": null
+      },
+      {
+        "reg": "/^#?vp更新日志$/",
+        "regType": "RegExp",
+        "fnc": "updateLog",
+        "permission": null
+      },
+      {
+        "reg": "/^#vp检查更新$/",
+        "regType": "RegExp",
+        "fnc": "checkUpdate",
+        "permission": null
+      }
+    ],
+    "task": [
+      {
+        "name": "[video-parser] 插件更新检测",
+        "cron": "0 0 */6 * * *",
+        "log": true,
+        "fnc": "function"
+      }
+    ]
+  }
+}

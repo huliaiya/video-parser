@@ -1,0 +1,11 @@
+{
+  "admin": "vpAdmin",
+  "cookie": "vpCookie",
+  "help": "vpHelp",
+  "push": "vpPush",
+  "qrlogin": "vpQrLogin",
+  "statistics": "vpStatistics",
+  "testPush": "vpTestPush",
+  "tools": "vpTools",
+  "update": "vpUpdate"
+}

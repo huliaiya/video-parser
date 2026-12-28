@@ -1,0 +1,170 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+import { PluginPath } from '@/dir'
+import { getBuildMetadata } from './build-metadata'
+
+/**
+ * 发布通道。
+ *
+ * 不能用「版本号里有没有 `-`」来判断：dev 的 package.json 在 beta 期间带 `-beta.N`、在正式版合并提交上不带，
+ * preview 的 `-rc.N` 只盖在推送产物上。同一条线时有时无，真正区分安装来源的只有分支。
+ *
+ * `Local`：没有分支可认（本地构建、分离 HEAD），不对应任何发布渠道。
+ */
+export type ReleaseChannel = 'Stable' | 'Preview' | 'Dev' | 'Local'
+
+/**
+ * 分支 → 发布通道。
+ *
+ * - `master`：CI 在 dev 上合掉 release-please 的发布 PR 后，构建产物推到的成品分支，
+ *   普通用户的稳定线（见 .github/workflows/release-and-push-build.yml）
+ * - `preview`：CI 在每次 dev 推送后构建产物推到的成品分支，愿意吃 bug 的用户
+ *   （见 .github/workflows/build-push-preview.yml）
+ * - `dev`：开发线源码
+ * - `release`：保留映射。这个分支从未被创建过，但历史配置曾指向它，
+ *   万一有人手里是那会儿的克隆，不至于被判成 Dev
+ */
+const CHANNEL_BY_BRANCH: Record<string, ReleaseChannel> = {
+  release: 'Stable',
+  master: 'Stable',
+  main: 'Stable',
+  preview: 'Preview',
+  dev: 'Dev'
+}
+
+/** 安装目录的 git 状态，决定发布通道。 */
+export interface InstallState {
+  /** 跟踪的远程分支名；判断不出来时为 `null` */
+  branch: string | null
+  /** 已跟踪文件是否有本地改动；探测不了或探测失败时为 `null` */
+  dirty: boolean | null
+  /** 本地领先远程的提交数；测不准或测不了时为 `null` */
+  ahead: number | null
+  /** 状态是从插件自己的 git 仓库读出来的，还是只能靠构建时烘进去的元数据 */
+  source: 'git' | 'metadata'
+}
+
+let cachedState: InstallState | undefined
+
+/** git 探测的超时时间。见 readGit 的说明：这是跑在渲染路径上的同步调用。 */
+const GIT_TIMEOUT_MS = 2000
+
+/** `origin/preview` → `preview`；`@{upstream}` 输出的首段总是远程名。 */
+const stripRemote = (ref: string): string => ref.replace(/^[^/]+\//, '')
+
+/**
+ * 跑一条 git 命令，失败返回 `null`。
+ *
+ * 返回 `null` 而不是空串是关键：调用方必须能区分「命令失败」和「命令成功但输出为空」。
+ * `status --porcelain` 干净时输出就是空串，如果失败也返回空串，两者会混成同一个值，
+ * 一路把探测失败当成「干净」，最后把本地改动标成 Stable。
+ *
+ * 带 timeout 是因为这个函数在渲染路径上同步执行（Render.ts 调 getReleaseChannel），
+ * execFileSync 会阻塞整个事件循环。卡住的 git——.git/index.lock 争用、
+ * core.hooksPath 里的钩子、放在网络盘上的仓库——没有超时就是把 bot 冻死。
+ */
+const readGit = (args: string[]): string | null => {
+  try {
+    return execFileSync('git', args, {
+      cwd: PluginPath,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: GIT_TIMEOUT_MS,
+      maxBuffer: 1024 * 1024
+    }).trim()
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 插件目录自己是不是一个 git 仓库的根。
+ *
+ * 必须先确认这件事，再信任任何 git 探测：git 会沿目录树向上找 `.git`。
+ * 压缩包安装的插件目录没有 `.git`，此时所有探测都会去回答宿主 Yunzai 仓库的状态——
+ * 那是另一个仓库的分支和干净度，跟插件装的是哪个版本毫无关系。
+ * 更糟的是 Yunzai 的 .gitignore 里有 `/plugins/*`，插件文件永远不会出现在宿主的
+ * `git status` 输出里，于是「脏」在结构上变得不可能被发现，恒为干净。
+ */
+const ownsGitRepo = (): boolean => {
+  // .git 可能是目录（普通克隆），也可能是文件（worktree / submodule），existsSync 都覆盖。
+  if (!existsSync(join(PluginPath, '.git'))) return false
+  const top = readGit(['rev-parse', '--show-toplevel'])
+  if (!top) return false
+  // Windows 上 --show-toplevel 返回正斜杠路径，PluginPath 是反斜杠，必须先归一化。
+  return resolve(top) === resolve(PluginPath)
+}
+
+/**
+ * 本地领先远程多少个提交。测不准就返回 `null`，让调用方降级处理。
+ *
+ * - 没有配 upstream：`@{upstream}..HEAD` 无从计算，也就证明不了「已经推上去了」。
+ *   本地随手 `git checkout -b release` 建出来的分支不能仅凭名字算稳定版。
+ * - 浅克隆：这个指标在 graft 截断的历史上根本不成立。remote-tracking ref 被
+ *   `git fetch` 推进之后，HEAD 不再可达于 upstream，`--count` 会把 graft 这一侧的
+ *   提交数报出来，把「落后」的用户报成「领先」。而 `git clone --depth=1 -b release`
+ *   正是文档里最常见的正常安装，所以浅克隆里干脆不看这个指标，只靠 dirty 判断。
+ */
+const countAhead = (upstream: string | null): number | null => {
+  if (!upstream) return null
+  if (readGit(['rev-parse', '--is-shallow-repository']) === 'true') return 0
+
+  const raw = readGit(['rev-list', '--count', `${upstream}..HEAD`])
+  if (raw === null) return null
+  const count = Number.parseInt(raw, 10)
+  return Number.isFinite(count) ? count : null
+}
+
+/**
+ * 脏检查用 `-uno` 只看已跟踪文件：Yunzai 插件运行时会往自己目录里写缓存和配置，
+ * 把未跟踪文件也算进来的话，正常用户的 release 安装会被误判成本地开发。
+ */
+export const getInstallState = (): InstallState => {
+  if (cachedState !== undefined) return cachedState
+
+  const baked = getBuildMetadata()?.branch
+  const bakedBranch = baked && baked !== 'unknown' ? baked : null
+
+  if (!ownsGitRepo()) {
+    // 压缩包/打包安装没有自己的仓库，不可能有未推送的提交；只认烘进去的分支，猜出来的干净度是宿主仓库的。
+    cachedState = { branch: bakedBranch, dirty: null, ahead: null, source: 'metadata' }
+    return cachedState
+  }
+
+  const upstream = readGit(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'])
+  // 分离 HEAD 时 --abbrev-ref HEAD 会返回字面量 HEAD，那不是分支名。
+  const local = readGit(['rev-parse', '--abbrev-ref', 'HEAD'])
+  const status = readGit(['status', '--porcelain', '-uno'])
+
+  cachedState = {
+    branch: upstream ? stripRemote(upstream) : (local && local !== 'HEAD' ? local : bakedBranch),
+    dirty: status === null ? null : status !== '',
+    ahead: countAhead(upstream),
+    source: 'git'
+  }
+  return cachedState
+}
+
+/**
+ * 认不出来的分支（fork、feature 分支）一律算 `Dev`：它定义上就不是已发布的版本。
+ * `null` 与空串都是「没有分支名」，判 `Local`。
+ */
+export const resolveChannel = (branch: string | null): ReleaseChannel => {
+  if (!branch) return 'Local'
+  const key = branch.toLowerCase()
+  // 必须走 hasOwn：名叫 `constructor` 的分支会索引到 Object.prototype.constructor 拿回一个函数，`?? 'Dev'` 拦不住它。
+  return Object.hasOwn(CHANNEL_BY_BRANCH, key) ? CHANNEL_BY_BRANCH[key]! : 'Dev'
+}
+
+/**
+ * 当前安装的发布通道，供页脚与运行时信息展示。
+ *
+ * 只看安装来源（分支）：工作区脏与未推送的提交由页脚在版本号后单独作 `-dirty` / `-N` 后缀
+ * （`ktr/template/components/DefaultLayout.tsx`），不折进通道里。
+ * 更新检查不走这里：它按当轮读到的 upstream 判渠道，见 `update-check.ts`。
+ *
+ * @returns 分支读不到时为 `'Local'`
+ */
+export const getReleaseChannel = (): ReleaseChannel => resolveChannel(getInstallState().branch)

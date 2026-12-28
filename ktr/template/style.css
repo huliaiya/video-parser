@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+@import '@karinjs/template-react/styles';
+@import 'highlight.js/styles/github.css';
+@import 'highlight.js/styles/github-dark.css';
+@import './font.css';
+@import '../font/bilifont/font.css';
+@import '../font/fansmedal-num/font.css';
+@theme {
+  /* 正文字体链直写在 font.css 的 html body 上（同上游 body 规则），@theme 只留需要生成工具类的 token；HarmonyOS Sans SC 与 Geist Mono 由 npm 包的样式表在渲染时注入，仓库内只剩 bilifont / fansmedal-num 两个子集族 */
+  /* Geist Mono 只有拉丁字形，而 font-mono 的用处大半带中文（错误卡片日志正文、抖音号、更新提示），必须插一档中文 */
+  --font-mono: 'Geist Mono', 'HarmonyOS Sans SC', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  /* bilifont 只覆盖 B站专用的少量字形，不挂正文回落其余字符会缺字 */
+  --font-bilifont: bilifont, 'HarmonyOS Sans SC';
+  /* fansmedal-num 只有数字与 . C D N O，别的字符全靠回落 */
+  --font-fansmedal-num: fansmedal-num, 'HarmonyOS Sans SC';
+  --radius-5xl: calc(var(--radius) * 5);
+  --radius-6xl: calc(var(--radius) * 6);
+  --radius-7xl: calc(var(--radius) * 7);
+  --radius-8xl: calc(var(--radius) * 8);
+}
+
+/*
+ * 扫描根有三个，别只留第一行。
+ *
+ * Tailwind v4 的 `@source` 按**本文件所在目录**解析，而本文件在 `ktr/template`，
+ * 所以下面第一行那个相对 glob 只覆盖模板目录 —— 同为 ktr 源码的 `ktr/utils` 和
+ * `ktr/richtext` 是它的**兄弟目录**，压根不在扫描范围内。它们里面写的类名对
+ * Tailwind 等于不存在，任意值（`text-[3rem]` 这种要按实际用到的值现生成规则的）
+ * 就不会被生成。
+ *
+ * 这个坑的表现是「偶尔生效」，所以极难发现：只要模板目录里**碰巧**有别的模板
+ * 用了同一个值，规则就已经生成了，兄弟目录里的类名跟着白蹭一个。只有那个值在
+ * 整个模板目录里没人用过，才会静默失效 —— 类名照样出现在 HTML 上，但没有对应
+ * 规则，字号回落到继承值。加下面两行之前实测：
+ *   - `ktr/utils/media-format.ts` 的 `text-[3rem]`（6 字档）→ 无规则，
+ *     实测字号 16px（继承 body），期望 48px；同一文件里的 7rem/5rem/4rem 因为
+ *     statistics 模板里也用到而侥幸生效，所以只有最长的那一档是坏的；
+ *   - `ktr/richtext/react/index.tsx` 的 `text-[58px]`、`leading-[1.8]` → 同样无规则。
+ *
+ * 因此新增「不在 ktr/template 下、又要写 className」的目录时，这里必须补一行。
+ *
+ * 另外：注释里别写含 `**` 加斜杠的 glob 字面量，那个组合会提前闭合 CSS 注释，
+ * 整段文字会被当成声明解析，构建直接报 CssSyntaxError。
+ */
+@source './**/*.{js,ts,jsx,tsx,html}';
+@source '../utils/**/*.{js,ts,jsx,tsx}';
+@source '../richtext/**/*.{js,ts,jsx,tsx}';
+
+@custom-variant dark {
+  &:is(
+    .dark,
+    .dark *:not(:is(.dark .light *, .dark [data-theme='light'] *)),
+    [data-theme='dark'],
+    [data-theme='dark'] *:not(:is([data-theme='dark'] .light *, [data-theme='dark'] [data-theme='light'] *))
+  ) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:is(.light, .light *, [data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+}
+
+.hljs {
+  @import 'highlight.js/styles/github.css';
+}
+.dark .hljs {
+  @import 'highlight.js/styles/github-dark.css';
+}
+
+/* 基础样式 */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    line-height: 1.6;
+    /*
+     * 本仓库相对上游的必要偏离：上游这两行取的是 --theme-text / --theme-bg 这对变量，
+     * 而它们在上游和本仓库的任何一处都没有定义过
+     * （全树 grep 过 ktr/ 与 @heroui/styles 的产物 css，零命中），
+     * 也就是上游那两条声明恒为无效值、body 实际拿不到前景色和背景色。
+     * 这里换成 heroui 真正定义的 --foreground / --background，
+     * 好让 body 有确定的明暗底色，而不是靠「恰好没人看 body」蒙对。
+     * 注意：这不影响封面观感 —— 卡片自己有 bg-background，封面是它上面的 img，
+     * 圆角外那圈由下面的 #container 规则管。
+     *
+     * tests/contracts/react-template-theme.test.ts 明确断言本文件不得再出现
+     * 那对旧变量的 var() 取值形式，所以上面只写裸变量名，别给它们补回 var()。
+     */
+    color: var(--foreground);
+    background-color: var(--background);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease;
+  }
+}
+
+/*
+ * 【本仓库相对上游 ktr/ 镜像的本地增量】圆角外那圈保持透明。
+ *
+ * 宿主 TRSS-Yunzai 截的是 #container（renderers/puppeteer/lib/puppeteer.js:199），
+ * 卡片是 rounded-[5rem]，所以成图四角一定会露出这一层 ——
+ * 只能选它是什么颜色（或者透明），没法让它不存在。
+ *
+ * 这里来回改过三轮，按时间顺序记下每轮为什么被推翻，别再重走一遍：
+ *
+ * 1. `var(--background)`（5766273）：和卡片同色，四角看不出圆角，等于没有形状。
+ * 2. `transparent`（31e6462）：四角 alpha=0。被推翻的理由是「白边没了黑边来了」——
+ *    透明像素被聊天软件在深色底上合成成黑角、浅色底上合成成白角，看起来忽黑忽白。
+ * 3. `var(--surface)` 不透明衬底（3873b15 / d667849）：好让它在任何查看器背景下
+ *    都长一个样。代价是它永远压在深色背景上亮一块。
+ * 4. 回到 `transparent`（现在）：用户明确反馈「纯黑背景下打开还是有点白，做成 PNG 透明」。
+ *    纯黑看图时那块亮斑比第 2 轮想避免的忽黑忽白更刺眼，所以按用户的选择走透明。
+ *
+ * 这是取舍，不是 bug：
+ * - 透明   = 四角随查看器背景走（纯黑下干净，混色背景下可能看出圆角边缘）
+ * - 不透明 = 四角恒定一个颜色（纯黑下必然亮一块）
+ *
+ * 要改回不透明之前，先确认那是用户新的要求，而不是又把第 2 轮的结论重放一遍。
+ * 透明能成立的前提是整条链路上 alpha 不被拍平（已逐环实测）：
+ * Render.ts 传 imgType:'png' + omitBackground:true + multiPage:false（宿主只要看到
+ * multiPage 为真就把编码强制改成 jpeg，alpha 直接没了）→ image-slicer.ts 分片走
+ * .extract().png()，然后成图原样返回。隐水印那一环已随上游 ac96199 删掉，
+ * 现在截图之后不再有任何重编码环节；以后要往这条线上加后处理，先确认它保得住 alpha。
+ *
+ * 放在 @layer base 外面且用 ID 选择器，避免被任何无层规则盖掉。
+ */
+#container {
+  background-color: transparent;
+}
