@@ -19,7 +19,7 @@ export const VersionWarning: React.FC<PosterProps<VersionWarningData>> = (props)
 
   return (
     <DefaultLayout
-      ctx={props.ctx}
+      ctx={{ ...props.ctx, version: undefined }}
       className="relative overflow-hidden"
       style={{ backgroundColor: bgColor, height: '2450px' }}
     >
@@ -344,6 +344,8 @@ export const VersionWarning: React.FC<PosterProps<VersionWarningData>> = (props)
             </div>
           </div>
         </div>
+
+        <div className="h-45" aria-hidden="true" />
 
       </div>
     </DefaultLayout>

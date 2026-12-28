@@ -11,6 +11,9 @@ import { decideCoverTheme } from './theme-decision'
  */
 export const SMART_THEME_PATHS = new Set(['douyin/video-work', 'douyin/image-work', 'douyin/mix', 'bilibili/dynamic/DYNAMIC_TYPE_LIVE_RCMD'])
 
+/** 固定浅色的模板路由：帮助图不跟随主题配置与时间切换，始终使用浅色 */
+export const LIGHT_THEME_PATHS = new Set(['other/help'])
+
 /**
  * 从渲染数据里按路由取封面 URL。
  * @param path 渲染路由，如 `douyin/video-work`
@@ -164,6 +167,8 @@ export const fetchCoverPixels = async (imageUrl: string): Promise<Buffer | null>
  * @returns 是否使用深色主题
  */
 export const resolveRenderTheme = async (path: string, data: unknown): Promise<boolean> => {
+  if (LIGHT_THEME_PATHS.has(path)) return false
+
   if (Config.app.Theme === 3 && SMART_THEME_PATHS.has(path)) {
     const coverUrl = getCoverUrl(path, data)
 

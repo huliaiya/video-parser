@@ -26,7 +26,7 @@ export const QrLogin: React.FC<PosterProps<QrLoginData>> = React.memo((props) =>
 
   return (
     <DefaultLayout
-      ctx={props.ctx}
+      ctx={{ ...props.ctx, version: undefined }}
       className="relative overflow-hidden"
       style={{ backgroundColor: bgColor, minHeight: '2000px' }}
     >
@@ -241,6 +241,8 @@ export const QrLogin: React.FC<PosterProps<QrLoginData>> = React.memo((props) =>
             </code>
           </div>
         </div>
+
+        <div className="mt-32 h-42" aria-hidden="true" />
 
       </div>
     </DefaultLayout>

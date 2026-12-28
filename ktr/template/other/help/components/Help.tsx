@@ -112,6 +112,17 @@ export const Help: React.FC<PosterProps<HelpData>> = React.memo((props) => {
 
   return (
     <DefaultLayout ctx={props.ctx}>
+      {/* 0. 随机背景图（浅色主题）：通过 t.alcy.cc 接口每次渲染取一张，浅色蒙版压淡保证文字可读 */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <img
+          src="https://t.alcy.cc/mp"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-background/60" />
+      </div>
+
       {/* 1. 弥散光背景层 */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div

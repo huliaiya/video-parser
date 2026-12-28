@@ -32,7 +32,9 @@ export const frameworkLogo = (poweredBy: string | undefined) => poweredBy === 'J
  * @param props 组件属性
  * @returns JSX元素
  */
-export const DefaultLayout: React.FC<DefaultLayoutProps> = ({ children, className = '', style = {} }) => {
+export const DefaultLayout: React.FC<DefaultLayoutProps> = ({ children, ctx, className = '', style = {} }) => {
+  const { version } = ctx
+
   return (
     <div
       className={cn(
@@ -49,6 +51,13 @@ export const DefaultLayout: React.FC<DefaultLayoutProps> = ({ children, classNam
       }}
     >
       {children}
+      {version ? (
+        <div className="relative z-50 pt-32 pb-20" aria-hidden="true">
+          <div className="h-18" />
+        </div>
+      ) : (
+        <div className="h-24" aria-hidden="true" />
+      )}
     </div>
   )
 }

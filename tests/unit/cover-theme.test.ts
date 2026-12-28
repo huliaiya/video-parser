@@ -134,7 +134,15 @@ describe('resolveRenderTheme', () => {
 
   it('does not fetch for routes outside the smart set', async () => {
     configMock.app.Theme = 3
-    await expect(resolveRenderTheme('other/help', data)).resolves.toBe(true)
+    await expect(resolveRenderTheme('other/settings', data)).resolves.toBe(true)
+    expect(networksMock.construct).not.toHaveBeenCalled()
+  })
+
+  it('always uses the light theme for the help poster', async () => {
+    configMock.app.Theme = 2
+    await expect(resolveRenderTheme('other/help', data)).resolves.toBe(false)
+    configMock.app.Theme = 3
+    await expect(resolveRenderTheme('other/help', data)).resolves.toBe(false)
     expect(networksMock.construct).not.toHaveBeenCalled()
   })
 

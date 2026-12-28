@@ -111,11 +111,13 @@ describe('React template branding contract', () => {
       .toEqual([HANDLER_ERROR])
   })
 
-  it('renders no footer or version chrome in DefaultLayout', () => {
-    expect(defaultLayout).not.toContain('{version ? (')
+  it('keeps the original footer height as a silent spacer in DefaultLayout', () => {
+    expect(defaultLayout).toContain('pt-32 pb-20')
+    expect(defaultLayout).toContain('h-18')
+    expect(defaultLayout).toContain('h-24')
+    expect(defaultLayout).toContain('aria-hidden="true"')
     expect(defaultLayout).not.toContain('Power By')
     expect(defaultLayout).not.toContain(VP_LOGO_TAG)
-    expect(defaultLayout).not.toContain('h-24')
   })
 
   it('keeps one framework mark and one vector plugin mark in the error poster version grid', () => {
@@ -148,8 +150,9 @@ describe('React template branding contract', () => {
       expect(source).not.toContain(VP_LOGO_TAG)
       expect(source).not.toContain('components/VpLogo')
       expect(source).not.toContain('YUNZAI-PLUGIN')
-      expect(source).not.toMatch(FOOTER_SUPPRESSION)
+      expect(source).toMatch(FOOTER_SUPPRESSION)
       expect(source).not.toContain(FRAMEWORK_LOGO)
+      expect(source).toContain('aria-hidden="true"')
     }
 
     for (const source of [versionWarning, qrLogin]) {
