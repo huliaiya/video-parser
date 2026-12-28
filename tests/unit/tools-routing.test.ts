@@ -30,6 +30,8 @@ const configMock = vi.hoisted(() => ({
   bilibili: { switch: true },
   kuaishou: { switch: true },
   xiaohongshu: { switch: true },
+  huisen: { switch: true },
+  hongguo: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -59,6 +61,14 @@ vi.mock('../../src/module/platform/douyin/index', () => ({
 vi.mock('../../src/module/platform/xiaohongshu/index', () => ({
   Xiaohongshu: class {},
   getXiaohongshuID: doubles.getXiaohongshuID.mockResolvedValue(parseUnresolved('路由替身未提供小红书解析结果'))
+}))
+vi.mock('../../src/module/platform/huisen/index', () => ({
+  HuiSen: class {},
+  GetHuiSenID: vi.fn().mockResolvedValue(parseUnresolved('路由替身未提供回森解析结果'))
+}))
+vi.mock('../../src/module/platform/hongguo/index', () => ({
+  Hongguo: class {},
+  GetHongguoShare: vi.fn().mockResolvedValue(parseUnresolved('路由替身未提供红果短剧解析结果'))
 }))
 vi.mock('../../src/module/platform/kuaishou/index', () => ({
   GetKuaishouID: doubles.getKuaishouID,
@@ -528,7 +538,7 @@ describe('tools 链接派发', () => {
 
 type RuleCarrier = { rule: Array<{ reg: RegExp, fnc: string }> }
 
-const PLATFORM_FNCS: readonly string[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu']
+const PLATFORM_FNCS: readonly string[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo']
 
 /**
  * 宿主按 `rule[]` 的数组顺序逐条 `reg.test(e.msg)`（TRSS-Yunzai d94cb7f8，lib/plugins/loader.js:299-305）。
@@ -628,7 +638,7 @@ describe('tools 平台开关语义', () => {
       const rules = await freshRules()
 
       expect(rules.filter(item => PLATFORM_FNCS.includes(item.fnc)).map(item => item.fnc))
-        .toEqual(['douyin', 'bilibili', 'xiaohongshu'])
+        .toEqual(['douyin', 'bilibili', 'xiaohongshu', 'huisen', 'hongguo'])
     } finally {
       configMock.kuaishou.switch = true
     }
@@ -653,7 +663,7 @@ describe('tools 平台开关语义', () => {
   })
 
   // 自动重建命令表只重跑构造函数、不重新求值模块；先在开着时构造一次，惰性缓存才会在翻开关前就被填上
-  it.each(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu'] as const)('不 resetModules，同一份模块翻 %s 开关前后各构造一次，平台规则跟着变', platform => {
+  it.each(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo'] as const)('不 resetModules，同一份模块翻 %s 开关前后各构造一次，平台规则跟着变', platform => {
     const platformConfigs: Record<typeof platform, { switch: boolean }> = configMock
     const original = platformConfigs[platform]
     try {

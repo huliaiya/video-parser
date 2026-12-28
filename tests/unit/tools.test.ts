@@ -29,6 +29,10 @@ const getDouyinIDMock = vi.hoisted(() => vi.fn<typeof getDouyinID>())
 const douyinResourcesMock = vi.hoisted(() => vi.fn())
 const getXiaohongshuIDMock = vi.hoisted(() => vi.fn<typeof getXiaohongshuID>())
 const xiaohongshuResourcesMock = vi.hoisted(() => vi.fn())
+const getHuisenIDMock = vi.hoisted(() => vi.fn())
+const huisenActionMock = vi.hoisted(() => vi.fn())
+const getHongguoShareMock = vi.hoisted(() => vi.fn())
+const hongguoActionMock = vi.hoisted(() => vi.fn())
 const recordParseMock = vi.hoisted(() => vi.fn())
 const recordMediaMetricsMock = vi.hoisted(() => vi.fn())
 const reactionStates = vi.hoisted(() => new Map<string, string[]>())
@@ -162,6 +166,20 @@ vi.mock('../../src/module/platform/xiaohongshu/index', () => ({
   getXiaohongshuID: getXiaohongshuIDMock
 }))
 
+vi.mock('../../src/module/platform/huisen/index', () => ({
+  HuiSen: vi.fn(function () {
+    return { parse: huisenActionMock, get workType () { return undefined } }
+  }),
+  GetHuiSenID: getHuisenIDMock
+}))
+
+vi.mock('../../src/module/platform/hongguo/index', () => ({
+  Hongguo: vi.fn(function () {
+    return { parse: hongguoActionMock, get workType () { return undefined } }
+  }),
+  GetHongguoShare: getHongguoShareMock
+}))
+
 Object.assign(globalThis, { plugin: PluginContextDouble as unknown as typeof plugin })
 globalThis.logger = {
   debug: vi.fn(),
@@ -179,7 +197,9 @@ const parserConstructors = {
   douyin: (await import('../../src/module/platform/douyin/index')).DouYin,
   bilibili: (await import('../../src/module/platform/bilibili/index')).Bilibili,
   kuaishou: (await import('../../src/module/platform/kuaishou/index')).KuaiShou,
-  xiaohongshu: (await import('../../src/module/platform/xiaohongshu/index')).Xiaohongshu
+  xiaohongshu: (await import('../../src/module/platform/xiaohongshu/index')).Xiaohongshu,
+  huisen: (await import('../../src/module/platform/huisen/index')).HuiSen,
+  hongguo: (await import('../../src/module/platform/hongguo/index')).Hongguo
 }
 
 const createEvent = (userId: string, groupId = 'group-1') => ({

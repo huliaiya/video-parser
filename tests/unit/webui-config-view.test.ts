@@ -22,6 +22,8 @@ const CONFIG_FILES = [
   'bilibili.yaml',
   'cookies.yaml',
   'douyin.yaml',
+  'hongguo.yaml',
+  'huisen.yaml',
   'kuaishou.yaml',
   'pushlist.yaml',
   'request.yaml',

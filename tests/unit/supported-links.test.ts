@@ -5,7 +5,9 @@ const config = vi.hoisted(() => ({
   douyin: { switch: true as boolean | undefined },
   bilibili: { switch: true as boolean | undefined },
   kuaishou: { switch: true as boolean | undefined },
-  xiaohongshu: { switch: true as boolean | undefined }
+  xiaohongshu: { switch: true as boolean | undefined },
+  huisen: { switch: true as boolean | undefined },
+  hongguo: { switch: true as boolean | undefined }
 }))
 
 vi.mock('../../src/module/utils/config/Config', () => ({ default: config }))
@@ -22,6 +24,8 @@ import {
 import {
   BILIBILI_HOST_SUFFIXES,
   DOUYIN_HOST_SUFFIXES,
+  HONGGUO_HOST_SUFFIXES,
+  HUISEN_HOST_SUFFIXES,
   KUAISHOU_HOST_SUFFIXES,
   XIAOHONGSHU_HOST_SUFFIXES
 } from '@/module/platform/link-hosts'
@@ -30,7 +34,9 @@ const allPlatforms = new Set<SupportedPlatform>([
   'bilibili',
   'douyin',
   'kuaishou',
-  'xiaohongshu'
+  'xiaohongshu',
+  'huisen',
+  'hongguo'
 ])
 
 describe('supported links', () => {
@@ -40,6 +46,8 @@ describe('supported links', () => {
     config.bilibili.switch = true
     config.kuaishou.switch = true
     config.xiaohongshu.switch = true
+    config.huisen.switch = true
+    config.hongguo.switch = true
   })
 
   it.each([
@@ -53,7 +61,11 @@ describe('supported links', () => {
     ['kuaishou', 'https://www.kuaishou.com/short-video/3xabc123'],
     ['kuaishou', 'https://v.kuaishou.com/AbC123'],
     ['xiaohongshu', 'https://www.xiaohongshu.com/explore/abc123'],
-    ['xiaohongshu', 'https://xhslink.com/AbC123']
+    ['xiaohongshu', 'https://xhslink.com/AbC123'],
+    ['huisen', 'https://s.viviv.com/AbC123'],
+    ['huisen', 'https://h5.getkwai.com/html/mulight-web/share/video/index.html?itemId=930608960970054329'],
+    ['hongguo', 'https://novelquickapp.com/s/OjHRXDcynes/'],
+    ['hongguo', 'https://novelquickapp.com/hongguo/ug/pages/video-animation-share?video_id=7674447801782127678&vid=7674449810614668312']
   ] as const)('classifies %s target %s', (platform, link) => {
     expect(classifySupportedLink(link, allPlatforms)).toBe(platform)
   })
@@ -170,19 +182,23 @@ describe('supported links', () => {
     expect(hasSupportedLinkInEvent({ msg: '我用 bilibili.com 看视频' }, allPlatforms)).toBe(false)
   })
 
-  it('keeps the four platform registrations in one shared source', () => {
+  it('keeps the platform registrations in one shared source', () => {
     expect(SUPPORTED_PLATFORM_REGISTRY.map(item => item.platform)).toEqual([
       'douyin',
       'bilibili',
       'kuaishou',
-      'xiaohongshu'
+      'xiaohongshu',
+      'huisen',
+      'hongguo'
     ])
-    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES]
+    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES]
     expect(hostSources).toStrictEqual([
       ['douyin.com', 'iesdouyin.com', 'webcast.amemv.com', 'aweme.snssdk.com'],
       ['bilibili.com', 'b23.tv', 'bili2233.cn'],
       ['kuaishou.com'],
-      ['xiaohongshu.com', 'xhslink.com', 'xhslink.cn']
+      ['xiaohongshu.com', 'xhslink.com', 'xhslink.cn'],
+      ['viviv.com', 'getkwai.com'],
+      ['novelquickapp.com']
     ])
     SUPPORTED_PLATFORM_REGISTRY.forEach((item, index) => {
       expect(item.hosts, item.platform).toBe(hostSources[index])

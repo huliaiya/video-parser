@@ -208,7 +208,7 @@ describe('guoba config schemas', () => {
   it('prefixes every dotted field with a real config file name', () => {
     // 保存逻辑按 `field` 的第一段决定写哪个 yaml，前缀错了就会写出野文件
     const configNames = new Set([
-      'app', 'bilibili', 'cookies', 'douyin', 'kuaishou',
+      'app', 'bilibili', 'cookies', 'douyin', 'hongguo', 'huisen', 'kuaishou',
       'pushlist', 'request', 'upload', 'xiaohongshu'
     ])
 
@@ -440,7 +440,7 @@ describe('guoba getConfigData', () => {
     const data = await supportGuoba().configInfo?.getConfigData?.()
 
     expect(Object.keys(data ?? {}).sort()).toEqual([
-      'app', 'bilibili', 'cookies', 'douyin', 'kuaishou',
+      'app', 'bilibili', 'cookies', 'douyin', 'hongguo', 'huisen', 'kuaishou',
       'pushlist', 'request', 'upload', 'xiaohongshu'
     ])
   })

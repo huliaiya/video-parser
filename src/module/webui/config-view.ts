@@ -29,7 +29,7 @@ const FORBIDDEN_TARGETS = new Set(['app.APIServerAuthKey', 'cookies.bilibiliRefr
 
 const COOKIE_PLATFORMS = new Set(['bilibili', 'douyin', 'kuaishou', 'xiaohongshu'])
 
-const PLATFORM_MODULES = new Set<ConfigName>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu'])
+const PLATFORM_MODULES = new Set<ConfigName>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo'])
 
 /** 上游 app 视图里来自 upload.yaml 的 13 个搬域键 */
 const APP_UPLOAD_VIEW_KEYS = new Set([
@@ -243,6 +243,8 @@ export async function buildConfigView (deps: ConfigViewDeps = {}): Promise<WebCo
   const bilibili = cfg.getDefOrConfig('bilibili')
   const kuaishou = cfg.getDefOrConfig('kuaishou')
   const xiaohongshu = cfg.getDefOrConfig('xiaohongshu')
+  const huisen = cfg.getDefOrConfig('huisen')
+  const hongguo = cfg.getDefOrConfig('hongguo')
   const pushlist = cfg.getDefOrConfig('pushlist')
 
   const pushDouyin = Array.isArray(pushlist.douyin) ? pushlist.douyin : []
@@ -290,6 +292,8 @@ export async function buildConfigView (deps: ConfigViewDeps = {}): Promise<WebCo
     bilibili,
     kuaishou,
     xiaohongshu,
+    huisen,
+    hongguo,
     pushlist
   }
 

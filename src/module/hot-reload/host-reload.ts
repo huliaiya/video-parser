@@ -787,8 +787,8 @@ export const reloadHostPlugin = async (options: HostReloadOptions = {}): Promise
 /** 自动重建的去抖窗口：锅巴一次保存会连写多份 yaml */
 export const CONFIG_REBUILD_DEBOUNCE_MS = 2000
 
-/** 这五份 yaml 被 app 构造函数读，变了命令表才可能跟着变 */
-const COMMAND_TABLE_CONFIGS: ReadonlySet<ConfigName> = new Set<ConfigName>(['app', 'douyin', 'bilibili', 'kuaishou', 'xiaohongshu'])
+/** 这些 yaml 被 app 构造函数读，变了命令表才可能跟着变 */
+const COMMAND_TABLE_CONFIGS: ReadonlySet<ConfigName> = new Set<ConfigName>(['app', 'douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo'])
 
 let timer: ReturnType<typeof setTimeout> | undefined
 const pending = new Set<ConfigName>()

@@ -64,6 +64,8 @@ function collectForwardAuthor (entries: Array<[string, unknown]>) {
 const schemas: GuobaSchema[] = [
   sections.basic,
   sections.douyin,
+  sections.huisen,
+  sections.hongguo,
   sections.bilibili,
   sections.kuaishou,
   sections.xiaohongshu,
@@ -100,6 +102,8 @@ export function supportGuoba (): GuobaSupport {
           pushlist: Config.pushlist,
           kuaishou: Config.kuaishou,
           xiaohongshu: Config.xiaohongshu,
+          huisen: Config.huisen,
+          hongguo: Config.hongguo,
           upload: Config.upload,
           request: Config.request
         }

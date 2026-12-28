@@ -35,6 +35,7 @@ import type { DouyinRecommendListData } from '../ktr/template/douyin/recommend-l
 import type { DouyinUserVideoListData } from '../ktr/template/douyin/user_profile/components/types'
 import type { DouyinUserListData } from '../ktr/template/douyin/userlist/components/types'
 import type { DouyinVideoWorkData } from '../ktr/template/douyin/video-work/components/types'
+import type { HuisenCommentData } from '../ktr/template/huisen/comment/components/types'
 import type { KuaishouCommentData } from '../ktr/template/kuaishou/comment/components/types'
 import type { KuaishouQrcodeImgData } from '../ktr/template/kuaishou/qrcodeImg/components/types'
 import type { ChangelogData } from '../ktr/template/other/changelog/components/types'
@@ -82,6 +83,7 @@ declare module '@/module/utils/react-template/types' {
     'douyin/user_profile': DouyinUserVideoListData
     'douyin/userlist': DouyinUserListData
     'douyin/video-work': DouyinVideoWorkData
+    'huisen/comment': HuisenCommentData
     'kuaishou/comment': KuaishouCommentData
     'kuaishou/qrcodeImg': KuaishouQrcodeImgData
     'other/changelog': ChangelogData
@@ -128,6 +130,7 @@ interface TemplateDefinitionMap {
   'douyin/user_profile': typeof import('../ktr/template/douyin/user_profile/index').default
   'douyin/userlist': typeof import('../ktr/template/douyin/userlist/index').default
   'douyin/video-work': typeof import('../ktr/template/douyin/video-work/index').default
+  'huisen/comment': typeof import('../ktr/template/huisen/comment/index').default
   'kuaishou/comment': typeof import('../ktr/template/kuaishou/comment/index').default
   'kuaishou/qrcodeImg': typeof import('../ktr/template/kuaishou/qrcodeImg/index').default
   'other/changelog': typeof import('../ktr/template/other/changelog/index').default

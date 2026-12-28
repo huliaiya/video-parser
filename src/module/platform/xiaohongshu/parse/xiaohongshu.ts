@@ -305,12 +305,7 @@ export class Xiaohongshu extends Base {
   }
 
   async parse (data: XiaohongshuNoteId, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    if (!Config.cookies.xiaohongshu) {
-      await this.e!.reply!('我还没有小红书 Cookies，暂时无法解析')
-      return parseUnresolved(`未配置小红书 Cookies；note_id=${data.note_id}`)
-    }
-
-    // 与本仓库其它平台（bilibili/douyin/kuaishou）保持一致：开了解析提示就先回一句，别让用户以为没反应
+    // 未配置 Cookie 时交给 amagi 的游客会话降级（prepareXiaohongshuGuestCookie），不再在这里拦截
     if (Config.app.parseTip) {
       await this.e!.reply!('检测到小红书链接，开始解析')
     }

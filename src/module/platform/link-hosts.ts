@@ -7,3 +7,9 @@ export const KUAISHOU_HOST_SUFFIXES: readonly string[] = ['kuaishou.com']
 
 /** 小红书入口与注册表共用，避免入口为取 hosts 引入 Config。 */
 export const XIAOHONGSHU_HOST_SUFFIXES: readonly string[] = ['xiaohongshu.com', 'xhslink.com', 'xhslink.cn']
+
+/** 回森入口与注册表共用，避免入口为取 hosts 引入 Config。 */
+export const HUISEN_HOST_SUFFIXES: readonly string[] = ['viviv.com', 'getkwai.com']
+
+/** 红果短剧入口与注册表共用，避免入口为取 hosts 引入 Config。 */
+export const HONGGUO_HOST_SUFFIXES: readonly string[] = ['novelquickapp.com']

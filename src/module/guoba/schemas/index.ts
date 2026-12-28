@@ -5,6 +5,8 @@
  */
 export * from './basic'
 export * from './douyin'
+export * from './huisen'
+export * from './hongguo'
 export * from './bilibili'
 export * from './kuaishou'
 export * from './xiaohongshu'

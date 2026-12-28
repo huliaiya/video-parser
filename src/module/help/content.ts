@@ -38,7 +38,7 @@ interface HelpPlatformConfig {
 }
 
 /** 拥有帮助条目的平台配置节 */
-type HelpPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu'
+type HelpPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo'
 
 const ConfigSafe = (name: HelpPlatform): HelpPlatformConfig | null => {
   try {
@@ -65,6 +65,8 @@ const enabledPlatforms = (): string => {
   if (getConfigValue(ConfigSafe('bilibili')?.switch, ConfigSafe('bilibili')?.bilibilitool)) names.push('哔哩哔哩')
   if (getConfigValue(ConfigSafe('kuaishou')?.switch, ConfigSafe('kuaishou')?.kuaishoutool)) names.push('快手')
   if (ConfigSafe('xiaohongshu')?.switch) names.push('小红书')
+  if (ConfigSafe('huisen')?.switch) names.push('回森')
+  if (ConfigSafe('hongguo')?.switch) names.push('红果短剧')
   return names.length > 0 ? `支持「${names.join('」「')}」` : '暂无可用平台'
 }
 

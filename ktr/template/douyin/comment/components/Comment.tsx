@@ -628,7 +628,17 @@ export const DouyinComment: React.FC<PosterProps<DouyinCommentData>> = React.mem
 
   return (
     <DefaultLayout ctx={props.ctx}>
-      <div className="p-5 px-15">
+      {/* 随机背景图：通过 t.alcy.cc 接口每次渲染取一张，蒙版压淡保证文字可读 */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <img
+          src="https://t.alcy.cc/mp"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-background/60" />
+      </div>
+      <div className="relative z-10 p-5 px-15">
         <div className="h-20"></div>
         {/* 视频信息头部 */}
         <VideoInfoHeader {...props.data} useDarkTheme={isDarkMode(props.ctx)} />

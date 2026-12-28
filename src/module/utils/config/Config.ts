@@ -12,6 +12,8 @@ import type {
   ConfigSource,
   CookiesConfig,
   DouyinConfig,
+  HongguoConfig,
+  HuisenConfig,
   KuaishouConfig,
   PluginConfigMap,
   ProxyConfig,
@@ -67,6 +69,8 @@ const CONFIG_NAMES: ConfigName[] = [
   'bilibili',
   'cookies',
   'douyin',
+  'hongguo',
+  'huisen',
   'kuaishou',
   'pushlist',
   'request',
@@ -265,6 +269,14 @@ export class Cfg {
 
   get xiaohongshu (): XiaohongshuConfig {
     return this.getDefOrConfig('xiaohongshu')
+  }
+
+  get huisen (): HuisenConfig {
+    return this.getDefOrConfig('huisen')
+  }
+
+  get hongguo (): HongguoConfig {
+    return this.getDefOrConfig('hongguo')
   }
 
   get request (): RequestConfig {

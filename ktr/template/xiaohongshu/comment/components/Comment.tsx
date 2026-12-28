@@ -245,23 +245,35 @@ const CommentItemComponent: React.FC<XiaohongshuCommentData['CommentsData'][0] &
 export const XiaohongshuComment: React.FC<PosterProps<XiaohongshuCommentData>> = React.memo((props) => {
   return (
     <DefaultLayout ctx={props.ctx}>
-      <div className="h-30" />
-      {/* 页面头部 */}
-      <NoteInfoHeader {...props.data} useDarkTheme={isDarkMode(props.ctx)} />
+      {/* 随机背景图：通过 t.alcy.cc 接口每次渲染取一张，蒙版压淡保证文字可读 */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <img
+          src="https://t.alcy.cc/mp"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-background/60" />
+      </div>
+      <div className="relative z-10">
+        <div className="h-30" />
+        {/* 页面头部 */}
+        <NoteInfoHeader {...props.data} useDarkTheme={isDarkMode(props.ctx)} />
 
-      {/* 评论列表 */}
-      <div className="overflow-auto mx-20 max-w-full">
-        {props.data.CommentsData.length > 0 ? (
-          <div className="divide-y divide-divider">
-            {props.data.CommentsData.map((comment, index) => (
-              <CommentItemComponent key={comment.id} {...comment} isLast={index === props.data.CommentsData.length - 1} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex justify-center items-center py-20">
-            <p className="text-[60px] text-muted">暂无评论</p>
-          </div>
-        )}
+        {/* 评论列表 */}
+        <div className="overflow-auto mx-20 max-w-full">
+          {props.data.CommentsData.length > 0 ? (
+            <div className="divide-y divide-divider">
+              {props.data.CommentsData.map((comment, index) => (
+                <CommentItemComponent key={comment.id} {...comment} isLast={index === props.data.CommentsData.length - 1} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex justify-center items-center py-20">
+              <p className="text-[60px] text-muted">暂无评论</p>
+            </div>
+          )}
+        </div>
       </div>
     </DefaultLayout>
   )

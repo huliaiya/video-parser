@@ -2,6 +2,8 @@ import type { AppConfig } from './app'
 import type { BilibiliConfig } from './bilibili'
 import type { CookiesConfig } from './cookies'
 import type { DouyinConfig } from './douyin'
+import type { HongguoConfig } from './hongguo'
+import type { HuisenConfig } from './huisen'
 import type { KuaishouConfig } from './kuaishou'
 import type { PushlistConfig } from './pushlist'
 import type { RequestConfig } from './request'
@@ -19,6 +21,8 @@ export type {
 } from './bilibili'
 export type { CookiesConfig } from './cookies'
 export type { DouyinConfig, DouyinLiveConfig, DouyinPushConfig } from './douyin'
+export type { HongguoConfig } from './hongguo'
+export type { HuisenConfig } from './huisen'
 export type { KuaishouConfig } from './kuaishou'
 export type { BilibiliPushItem, DouyinPushItem, PushlistConfig } from './pushlist'
 export type { AmagiConfig, ProxyAuth, ProxyConfig, RequestConfig, ResolvedProxy } from './request'
@@ -33,6 +37,8 @@ export interface PluginConfigMap {
   cookies: CookiesConfig
   douyin: DouyinConfig
   kuaishou: KuaishouConfig
+  huisen: HuisenConfig
+  hongguo: HongguoConfig
   pushlist: PushlistConfig
   request: RequestConfig
   upload: UploadConfig

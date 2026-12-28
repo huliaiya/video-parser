@@ -2,6 +2,8 @@ import { KuaiShou, GetKuaishouID, KuaishouData } from '@/module/platform/kuaisho
 import { Bilibili, getBilibiliID } from '@/module/platform/bilibili/index'
 import { DouYin, getDouyinID } from '@/module/platform/douyin/index'
 import { Xiaohongshu, getXiaohongshuID } from '@/module/platform/xiaohongshu/index'
+import { HuiSen, GetHuiSenID } from '@/module/platform/huisen/index'
+import { Hongguo, GetHongguoShare } from '@/module/platform/hongguo/index'
 import Config from '@/module/utils/config/Config'
 import Common from '@/module/utils/host/Common'
 import UploadRecord from '@/module/utils/media/UploadRecord'
@@ -9,7 +11,7 @@ import { wrapWithErrorHandler } from '@/module/utils/ErrorHandler/index'
 import { downloadVideo } from '@/module/utils/host/upload'
 import { baseHeaders } from '@/module/utils/Network/index'
 import { getStatisticsDB, PRIVATE_GROUP_ID } from '@/module/db/index'
-import type { ParseWorkType } from '@/types/database'
+import type { ParseWorkType, StatisticsPlatform } from '@/types/database'
 import { buildAmagiRequestConfig, douyinFetcher } from '@/module/utils/amagi/amagi-client'
 import type { BilibiliIdData } from '@/module/platform/bilibili/getid'
 import type { ErrorHandlerPlugin } from '@/module/utils/ErrorHandler/types'
@@ -179,7 +181,9 @@ const PLATFORM_ROUTE_SWITCH = (): Record<SupportedPlatform, boolean | undefined>
     douyin: getConfigValue(douyin?.switch, douyin?.douyintool),
     bilibili: getConfigValue(bilibili?.switch, bilibili?.bilibilitool),
     kuaishou: getConfigValue(kuaishou?.switch, kuaishou?.kuaishoutool),
-    xiaohongshu: Config.xiaohongshu?.switch
+    xiaohongshu: Config.xiaohongshu?.switch,
+    huisen: Config.huisen?.switch,
+    hongguo: Config.hongguo?.switch
   }
 }
 
@@ -210,7 +214,9 @@ const PLATFORM_LINK_FILTER: Record<SupportedPlatform, ReadonlySet<SupportedPlatf
   douyin: new Set<SupportedPlatform>(['douyin']),
   bilibili: new Set<SupportedPlatform>(['bilibili']),
   kuaishou: new Set<SupportedPlatform>(['kuaishou']),
-  xiaohongshu: new Set<SupportedPlatform>(['xiaohongshu'])
+  xiaohongshu: new Set<SupportedPlatform>(['xiaohongshu']),
+  huisen: new Set<SupportedPlatform>(['huisen']),
+  hongguo: new Set<SupportedPlatform>(['hongguo'])
 }
 
 /** 平台处理器拿到的 `e.msg` 已经是派发器切好的单条链接，这里只是二次入口的兜底。 */
@@ -306,7 +312,7 @@ const isDouyinMusicData = (value: unknown): value is DouyinMusicData => {
  */
 const recordParseStatistics = async (
   e: MessageEvent,
-  platform: Platform,
+  platform: StatisticsPlatform,
   stats: { workType?: ParseWorkType, durationMs?: number } = {}
 ): Promise<void> => {
   // 私聊记录照常写库：总解析次数、平台分布、用户数算它是有意义的，只有「按群聚合」的读取端要排除 PRIVATE_GROUP_ID（见 apps/statistics.ts）。
@@ -324,6 +330,12 @@ const recordParseStatistics = async (
   }
 }
 
+/** 只有这四个平台有统计表列；回森 / 红果暂不写解析统计与媒体度量 */
+const STATISTICS_PLATFORMS: ReadonlySet<Platform> = new Set<Platform>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu'])
+
+const toStatisticsPlatform = (platform: Platform): StatisticsPlatform | undefined =>
+  STATISTICS_PLATFORMS.has(platform) ? platform as StatisticsPlatform : undefined
+
 /**
  * 把一次解析收集到的媒体度量写库。
  *
@@ -333,7 +345,7 @@ const recordParseStatistics = async (
  */
 const recordMediaMetrics = async (
   e: MessageEvent,
-  platform: Platform,
+  platform: StatisticsPlatform,
   records: readonly MediaRecord[],
   outcome: 'success' | 'failure',
   processingMs: number
@@ -521,7 +533,9 @@ export class vpTools extends plugin<'message'> {
       douyin: { businessName: '抖音视频解析', run: async (event, context) => await this._douyin(event, { ...options, context }) },
       bilibili: { businessName: 'B站视频解析', run: async (event, context) => await this._bilibili(event, { ...options, context }) },
       kuaishou: { businessName: '快手视频解析', run: async event => await this._kuaishou(event) },
-      xiaohongshu: { businessName: '小红书笔记解析', run: async (event, context) => await this._xiaohongshu(event, { ...options, context }) }
+      xiaohongshu: { businessName: '小红书笔记解析', run: async (event, context) => await this._xiaohongshu(event, { ...options, context }) },
+      huisen: { businessName: '回森视频解析', run: async (event, context) => await this._huisen(event, { ...options, context }) },
+      hongguo: { businessName: '红果短剧解析', run: async (event, context) => await this._hongguo(event, { ...options, context }) }
     }
 
     const seen = new Set<string>()
@@ -640,18 +654,21 @@ export class vpTools extends plugin<'message'> {
           const startedAt = Date.now()
           // 成败要在这里自己记：handler 配了 rethrowAfterHandle，失败时异常穿过 runWithMediaMetrics 一路抛出去，onSettled 里看不到成败。
           let outcome: 'success' | 'failure' = 'failure'
+          const metricsPlatform = toStatisticsPlatform(platform)
+          const runTask = async (): Promise<ParseAttempt<unknown>> => {
+            const attempt = await handler(e)
+            // wrapWithErrorHandler 处理过异常后会返回 true，那不是解析结论。
+            if (attempt === true) throw new TypeError('parse task must return an explicit parse outcome')
+            // 「没解析出东西」在这里转成异常：协调器只认异常，而且转换点必须在 wrapWithErrorHandler **外面** —— 包在里面会再弹一张错误卡、还会通知主人。
+            if (isParseUnresolved(attempt)) throw new ParseUnresolvedSignal(attempt)
+            outcome = 'success'
+            return attempt
+          }
+          if (!metricsPlatform) return await runTask()
           return await runWithMediaMetrics(
-            platform,
-            async () => {
-              const attempt = await handler(e)
-              // wrapWithErrorHandler 处理过异常后会返回 true，那不是解析结论。
-              if (attempt === true) throw new TypeError('parse task must return an explicit parse outcome')
-              // 「没解析出东西」在这里转成异常：协调器只认异常，而且转换点必须在 wrapWithErrorHandler **外面** —— 包在里面会再弹一张错误卡、还会通知主人。
-              if (isParseUnresolved(attempt)) throw new ParseUnresolvedSignal(attempt)
-              outcome = 'success'
-              return attempt
-            },
-            records => recordMediaMetrics(e, platform, records, outcome, Date.now() - startedAt)
+            metricsPlatform,
+            runTask,
+            records => recordMediaMetrics(e, metricsPlatform, records, outcome, Date.now() - startedAt)
           )
         },
         reaction
@@ -1026,6 +1043,42 @@ export class vpTools extends plugin<'message'> {
     if (isParseUnresolved(result)) return result
     await recordParseStatistics(e, 'xiaohongshu', { workType: xiaohongshu.workType, durationMs: Date.now() - startedAt })
     return parseSucceeded()
+  }
+
+  /**
+   * @param e 事件对象
+   * @returns 处理结果
+   */
+  async huisen (e: CommandEvent): Promise<boolean> {
+    if (!isVideoToolEnabled(Config.app)) return false
+    return await this.dispatchLinks(e, e.msg || '')
+  }
+
+  async _huisen (e: CommandEvent, options: ParseOptions = {}): Promise<ParseAttempt<unknown>> {
+    const url = firstPlatformLink('huisen', e.msg)
+    if (!url) return parseUnresolved(`消息里抽不出回森链接: ${e.msg}`)
+    const idAttempt = await GetHuiSenID(url)
+    if (isParseUnresolved(idAttempt)) return idAttempt
+    const huisen = new HuiSen(e)
+    return await huisen.parse(idAttempt.value, options.context)
+  }
+
+  /**
+   * @param e 事件对象
+   * @returns 处理结果
+   */
+  async hongguo (e: CommandEvent): Promise<boolean> {
+    if (!isVideoToolEnabled(Config.app)) return false
+    return await this.dispatchLinks(e, e.msg || '')
+  }
+
+  async _hongguo (e: CommandEvent, options: ParseOptions = {}): Promise<ParseAttempt<unknown>> {
+    const url = firstPlatformLink('hongguo', e.msg)
+    if (!url) return parseUnresolved(`消息里抽不出红果短剧链接: ${e.msg}`)
+    const shareAttempt = await GetHongguoShare(url)
+    if (isParseUnresolved(shareAttempt)) return shareAttempt
+    const hongguo = new Hongguo(e)
+    return await hongguo.parse(shareAttempt.value, options.context)
   }
 
   /**

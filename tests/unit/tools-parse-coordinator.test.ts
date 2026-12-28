@@ -102,6 +102,16 @@ vi.mock('../../src/module/platform/xiaohongshu/index', () => ({
   }
 }))
 
+vi.mock('../../src/module/platform/huisen/index', () => ({
+  GetHuiSenID: vi.fn(),
+  HuiSen: class {}
+}))
+
+vi.mock('../../src/module/platform/hongguo/index', () => ({
+  GetHongguoShare: vi.fn(),
+  Hongguo: class {}
+}))
+
 vi.mock('../../src/module/utils/media/UploadRecord', () => ({ default: vi.fn() }))
 vi.mock('../../src/module/utils/host/upload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/module/utils/host/upload')>()),

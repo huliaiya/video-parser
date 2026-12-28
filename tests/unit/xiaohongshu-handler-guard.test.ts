@@ -170,16 +170,16 @@ describe('Xiaohongshu guarded Amagi integration', () => {
     expect(reply).toHaveBeenCalledWith('检测到小红书链接，开始解析')
   })
 
-  it('replies and stays unresolved when the configured Cookie is missing', async () => {
+  it('parses without a configured Cookie via the guest session', async () => {
     configMock.cookies.xiaohongshu = ''
     const reply = vi.fn()
     const handler = new Xiaohongshu({ reply } as never)
 
     await expect(handler.parse({ type: 'note', note_id: 'note-cookie', xsec_token: 'token-1' }))
-      .resolves.toEqual(parseUnresolved('未配置小红书 Cookies；note_id=note-cookie'))
+      .resolves.toEqual(parseUnresolved('小红书未产生可发送内容；note_id=note-cookie；sendContent=[]'))
 
-    expect(reply).toHaveBeenCalledWith('我还没有小红书 Cookies，暂时无法解析')
-    expect(touchedApiMethods()).toEqual([])
+    expect(touchedApiMethods()).toEqual(['fetchNoteDetail'])
+    expect(reply).not.toHaveBeenCalled()
   })
 
   it('keeps note_id in an empty detail error', async () => {
@@ -370,15 +370,20 @@ describe('Xiaohongshu 只把真发出去的 reply 算作产出', () => {
     expect(downloadVideoMock).not.toHaveBeenCalled()
   })
 
-  // 「我还没有小红书 Cookies」同理：这条早退在 reply 之前就定了 unresolved，
-  // 提示发成功也不能翻案
-  it('缺 Cookie 的提示发送成功也仍判 unresolved', async () => {
+  // 未配置 Cookie 不再拦截：交给 amagi 游客会话降级，取数照常发出
+  it('未配置 Cookie 时仍走笔记详情接口，不再早退', async () => {
     configMock.cookies.xiaohongshu = ''
     const reply = vi.fn().mockResolvedValue(sentOk())
     const handler = new Xiaohongshu({ reply } as never)
 
     await expect(handler.parse(NOTE))
-      .resolves.toEqual(parseUnresolved('未配置小红书 Cookies；note_id=note-send'))
+      .resolves.toEqual(parseUnresolved('小红书未产生可发送内容；note_id=note-send；sendContent=[]'))
+
+    expect(api.fetcher.fetchNoteDetail).toHaveBeenCalledWith(
+      { note_id: 'note-send', xsec_token: 'token-1' },
+      api.requestConfig
+    )
+    expect(reply).not.toHaveBeenCalled()
   })
 })
 
