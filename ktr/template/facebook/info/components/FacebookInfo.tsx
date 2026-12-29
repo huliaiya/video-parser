@@ -40,6 +40,16 @@ export const FacebookInfo: React.FC<PosterProps<FacebookInfoData>> = React.memo(
 
   return (
     <DefaultLayout ctx={props.ctx}>
+      {/* 随机背景图：通过 t.alcy.cc 接口每次渲染取一张，蒙版压淡保证文字可读 */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <img
+          src="https://t.alcy.cc/mp"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0 bg-background/60" />
+      </div>
       <div className="relative z-10 p-18">
         <div className="flex items-center gap-6">
           <span className="rounded-full bg-primary/15 px-6 py-2 text-[34px] font-semibold text-primary">Facebook</span>
