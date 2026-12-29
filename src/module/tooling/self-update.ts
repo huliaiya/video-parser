@@ -135,7 +135,7 @@ const updateByGit = async (branch: string): Promise<SelfUpdateResult> => {
 /** 压缩包安装：下载 tarball 解压后覆盖插件目录 */
 const updateByArchive = async (branch: string): Promise<SelfUpdateResult> => {
   const url = archiveUrlOf(branch)
-  const response = await new Networks({ url, type: 'arraybuffer', timeout: DOWNLOAD_TIMEOUT_MS, maxRetries: 1 }).request()
+  const response = await new Networks({ url, type: 'arraybuffer', timeout: DOWNLOAD_TIMEOUT_MS, maxRetries: 2 }).request()
   const buffer = toBuffer(response.data)
   if (!buffer || buffer.length === 0) throw new Error('下载的更新包为空')
 
