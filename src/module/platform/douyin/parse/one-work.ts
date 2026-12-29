@@ -27,6 +27,7 @@ import { renderWorkImage } from './render'
 import { isDouyinArticle, isDouyinVideo } from '@/module/platform/douyin/work-type'
 import { buildDouyinPlayUrl, collectDouyinVideoCandidates, pickDouyinVideoSource } from '@/module/platform/douyin/shared/video-quality'
 import { buildDouyinWorkShareUrl, toDouyinShortUrl } from '@/module/platform/douyin/shared/share-url'
+import { fetchDouyinWorkDetail } from '@/module/platform/douyin/shared/work-detail'
 import fs from 'fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -166,9 +167,9 @@ const createOneWorkContext = async (
   data: DouyinConstructorData,
   io: DouyinOneWorkIo
 ): Promise<DouyinOneWorkContext> => {
-  const VideoResponse = narrowApiResponse<NullableWorkResponse>(await io.amagi.douyin.parseWork({
+  const VideoResponse = narrowApiResponse<NullableWorkResponse>(await fetchDouyinWorkDetail(data.aweme_id ?? '', async () => await io.amagi.douyin.parseWork({
     aweme_id: data.aweme_id ?? ''
-  }, buildAmagiRequestConfig()), '作品详情')
+  }, buildAmagiRequestConfig())), '作品详情')
   if (VideoResponse.data.aweme_detail === null) {
     throw new Error('获取作品详情失败，可能是因为该作品已被删除或设置为私密。')
   }

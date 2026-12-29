@@ -5,6 +5,7 @@ import UploadRecord from '@/module/utils/media/UploadRecord'
 import { buildAmagiRequestConfig, douyinFetcher } from '@/module/utils/amagi/amagi-client'
 import { runWithRiskChallengeHandler } from '@/module/utils/amagi/soft-error'
 import { getDouyinMusicId, getDouyinMusicUrl, getDouyinMusicUrlCandidates, pickReachableMusicUrl } from '@/module/platform/douyin/shared/music-url'
+import { fetchDouyinWorkDetail } from '@/module/platform/douyin/shared/work-detail'
 import { fetchDouyinMusicDetail, fetchDouyinMusicPlayUrl, getDouyinMusicianName, resolveDouyinMusicInfo } from './music-info'
 import { getUploadRecordEvent, narrowApiResponse } from './content-guard'
 import { type ParseAttempt, parseUnresolved } from '@/module/utils/parse/parse-outcome'
@@ -32,7 +33,7 @@ export const runDouyinMusicWork = async (
     // 失败就退游客接口；在这里等 110 秒超时会让后面的主请求撞进冷却、失去过码机会
     fetchMusicInfo: async (id) => await runWithRiskChallengeHandler(undefined, () => douyinFetcher.fetchMusicInfo({ music_id: id }, buildAmagiRequestConfig()))
   })) ?? (await resolveDouyinMusicInfo(musicId, {
-    parseWork: async (awemeId) => await douyinFetcher.parseWork({ aweme_id: awemeId }, buildAmagiRequestConfig())
+    parseWork: async (awemeId) => await fetchDouyinWorkDetail(awemeId, async () => await douyinFetcher.parseWork({ aweme_id: awemeId }, buildAmagiRequestConfig()))
   }))
   let music = resolved?.music_info
   if (!music) {

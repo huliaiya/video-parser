@@ -165,12 +165,8 @@ const renderCard = async (data: unknown, ctx: PosterContext = { scale: 1, theme:
 
 const countOf = (haystack: string, needle: string) => haystack.split(needle).length - 1
 
-describe.each(['light', 'dark'] as const)('handlerError 框架图标（%s）', (mode) => {
-  it.each([
-    ['JiuLi', '/image/jiuli-logo.gif', '/image/frame-logo.png', 'h-17 w-auto object-contain', 'w-auto h-19'],
-    ['TRSS-Yunzai', '/image/frame-logo.png', '/image/jiuli-logo.gif', 'h-16 w-16 object-contain rounded-[14px]', 'w-auto h-18 rounded-[16px]'],
-    ['Miao-Yunzai', '/image/frame-logo.png', '/image/jiuli-logo.gif', 'h-16 w-16 object-contain rounded-[14px]', 'w-auto h-18 rounded-[16px]']
-  ])('%s 的正文版本网格使用对应图标及尺寸（共享页脚已移除）', async (poweredBy, logo, otherLogo, bodyClass, footerClass) => {
+describe.each(['light', 'dark'] as const)('handlerError 不再展示框架/插件图标与版本（%s）', (mode) => {
+  it('正文不画框架图标、插件图标、框架版本与插件版本', async () => {
     const mocks = await importTemplate('mock.ts')
     const html = await renderCard(mocks.errorBusinessPlain, {
       scale: 1,
@@ -179,34 +175,24 @@ describe.each(['light', 'dark'] as const)('handlerError 框架图标（%s）', (
         plugin: 'yunzai-plugin',
         pluginName: 'vp',
         pluginVersion: '2.39.3',
-        poweredBy,
+        poweredBy: 'TRSS-Yunzai',
         frameworkVersion: '3.1.6',
         releaseType: 'Local'
       }
     })
     const images = html.match(/<img\b[^>]*>/g) ?? []
-    const frameworkImages = images.filter(image => image.includes('alt="Framework"'))
     const pluginMarks = (html.match(/<svg\b[^>]*>/g) ?? []).filter(svg => svg.includes('viewBox="0 0 230 221"'))
 
-    expect(frameworkImages).toHaveLength(1)
-    expect(frameworkImages[0]).toContain(`src="${logo}"`)
-    expect(frameworkImages[0]).toContain(`class="${bodyClass}"`)
-    expect(pluginMarks).toHaveLength(1)
-    expect(pluginMarks.filter(svg => svg.includes('class="h-16 w-auto"'))).toHaveLength(1)
-    expect(pluginMarks.filter(svg => svg.includes('class="w-auto h-18"'))).toHaveLength(0)
-    expect(images.some(image => image.includes(`src="${logo}"`) && image.includes(`class="${footerClass}"`))).toBe(false)
-    expect(html).not.toContain(otherLogo)
-    expect(html).not.toContain('>Power By</span>')
-  })
-
-  it('没有版本上下文时保留正文旧图标，关闭品牌页脚', async () => {
-    const mocks = await importTemplate('mock.ts')
-    const html = await renderCard(mocks.errorBusinessPlain, { scale: 1, theme: { mode } })
-    const images = html.match(/<img\b[^>]*>/g) ?? []
-
-    expect(images.filter(image => image.includes('src="/image/frame-logo.png"'))).toHaveLength(1)
-    expect(images.find(image => image.includes('alt="Framework"'))).toContain('class="h-16 w-16 object-contain rounded-[14px]"')
+    expect(images.filter(image => image.includes('alt="Framework"'))).toHaveLength(0)
+    expect(images.filter(image => image.includes('/image/frame-logo.png'))).toHaveLength(0)
     expect(html).not.toContain('/image/jiuli-logo.gif')
+    expect(pluginMarks).toHaveLength(0)
+    expect(html).not.toContain('Framework / 框架版本')
+    expect(html).not.toContain('Plugin / 插件版本')
+    expect(html).not.toContain('Framework: 3.1.6')
+    expect(html).not.toContain('Plugin: 2.39.3')
+    expect(html).not.toContain('QQ 群')
+    expect(html).not.toContain('795874649')
     expect(html).not.toContain('Power By')
   })
 })
@@ -450,10 +436,10 @@ describe('handlerError 模板的次要信息行', () => {
     return html.slice(start, html.indexOf('"', start)).split(/\s+/)
   }
 
-  it('40 位哈希且没有 ctx.version 时四项都在，整行可换行、每项不折行', async () => {
+  it('40 位哈希且没有 ctx.version 时两行次要信息都在，整行可换行、每项不折行', async () => {
     const mocks = await importTemplate('mock.ts')
     const html = await renderCard(mocks.errorFullCommitHash)
-    const markers = ['Built Time: ', 'Commit Hash: ', 'Plugin: ', 'Framework: ']
+    const markers = ['Built Time: ', 'Commit Hash: ']
 
     // 第一项往外第二层就是整行；Built Time 是首项，前面没有兄弟 div 挡着
     expect(classesBefore(html, markers[0], 1)).toContain('flex-wrap')

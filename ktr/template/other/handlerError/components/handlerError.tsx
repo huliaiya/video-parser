@@ -5,7 +5,6 @@ import {
   Braces,
   CircleAlert,
   Clock,
-  Cpu,
   FileText,
   FileWarning,
   Fingerprint,
@@ -14,7 +13,6 @@ import {
   Globe,
   ListChecks,
   Network,
-  Puzzle,
   QrCode,
   Radio,
   Repeat,
@@ -26,8 +24,7 @@ import _ from 'lodash'
 import React from 'react'
 import { MdSchedule } from 'react-icons/md'
 
-import { DefaultLayout, frameworkLogo } from '../../../components/DefaultLayout'
-import { VpLogo } from '../../../components/VpLogo'
+import { DefaultLayout } from '../../../components/DefaultLayout'
 import type { PosterProps } from '../../../types/ctx'
 import { generateQRCode } from '../../../../utils/QRcode'
 import { isDark as isDarkMode } from '../../../../utils/theme'
@@ -1092,40 +1089,10 @@ export const handlerError: React.FC<PosterProps<ApiErrorData>> = (props) => {
 
         {/* 底部版本信息 */}
         <div className="pt-12" style={{ borderTop: `2px solid ${isDark ? 'rgba(248,113,113,0.15)' : 'rgba(252,165,165,0.3)'}` }}>
-          {/* 和页脚各一份版本信息不是重复：这份是出错环境的框架/插件版本（截图报 bug 最先要读的），页脚那份是全模板统一的品牌带；适配器信息页脚没有 */}
-          <div className="grid grid-cols-2 gap-10 mb-12">
-            <div className="flex items-center gap-6">
-              <img
-                src={frameworkLogo(props.ctx.version?.poweredBy)}
-                className={props.ctx.version?.poweredBy === 'JiuLi' ? 'h-17 w-auto object-contain' : 'h-16 w-16 object-contain rounded-[14px]'}
-                alt="Framework"
-              />
-              <div>
-                <p className="whitespace-nowrap text-xl" style={{ color: mutedColor }}>
-                  Framework / 框架版本
-                </p>
-                <p className="text-3xl font-bold" style={{ color: accentColor }}>
-                  {data.frameworkVersion}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6">
-              {/* 路径数据全仓只此一份，内联第二份会被 tests/contracts/react-template-branding.test.ts 拦住 */}
-              <VpLogo className="h-16 w-auto" color={accentColor} viewBox="0 0 230 221" />
-              <div>
-                <p className="whitespace-nowrap text-xl" style={{ color: mutedColor }}>
-                  Plugin / 插件版本
-                </p>
-                <p className="text-3xl font-bold" style={{ color: accentColor }}>
-                  {data.pluginVersion}
-                </p>
-              </div>
-            </div>
-
+          <div className="mb-12">
             {data.adapterInfo && (
               <div
-                className="col-span-2 p-8 rounded-3xl"
+                className="p-8 rounded-3xl"
                 style={{
                   backgroundColor: isDark ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.52)',
                   border: `1px solid ${isDark ? 'rgba(248,113,113,0.22)' : 'rgba(220,38,38,0.14)'}`
@@ -1218,23 +1185,6 @@ export const handlerError: React.FC<PosterProps<ApiErrorData>> = (props) => {
                 <span>Commit Hash: {data.commitHash}</span>
               </div>
             )}
-            {/* 页脚缺席时在这里补一份纯文字版本号：这张图的用途正是拿去报 bug，版本号不能少。`Render.ts` 一律传 ctx.version，这一支只有开发面板和单测走得到 */}
-            {!props.ctx?.version && (
-              <>
-                {data.pluginVersion && (
-                  <div className="whitespace-nowrap flex items-center gap-3">
-                    <Puzzle size={24} />
-                    <span>Plugin: {data.pluginVersion}</span>
-                  </div>
-                )}
-                {data.frameworkVersion && (
-                  <div className="whitespace-nowrap flex items-center gap-3">
-                    <Cpu size={24} />
-                    <span>Framework: {data.frameworkVersion}</span>
-                  </div>
-                )}
-              </>
-            )}
           </div>
 
           {/* 帮助提示 */}
@@ -1279,14 +1229,6 @@ export const handlerError: React.FC<PosterProps<ApiErrorData>> = (props) => {
                 </p>
                 <p className="text-xl break-all" style={{ color: secondaryColor }}>
                   https://github.com/huliaiya/video-parser
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold mb-1" style={{ color: accentColor }}>
-                  QQ 群
-                </p>
-                <p className="text-xl" style={{ color: secondaryColor }}>
-                  795874649
                 </p>
               </div>
               <div>

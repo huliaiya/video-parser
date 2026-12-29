@@ -3,6 +3,7 @@ import { Bilibilipush, getBilibiliID } from '@/module/platform/bilibili/index'
 import { bilibiliFetcher, buildAmagiRequestConfig, douyinFetcher } from '@/module/utils/amagi/amagi-client'
 import { DouYinpush, getDouyinID } from '@/module/platform/douyin/index'
 import { resolveDouyinUserByShortId } from '@/module/platform/douyin/push/resolve-user'
+import { fetchDouyinWorkDetail } from '@/module/platform/douyin/shared/work-detail'
 import Config from '@/module/utils/config/Config'
 import { wrapWithErrorHandler } from '@/module/utils/ErrorHandler/index'
 import type { PluginTask } from 'trss-yunzai'
@@ -272,7 +273,8 @@ export class vpPush extends plugin<'message'> {
       return true
     }
 
-    const workInfo = await douyinFetcher.parseWork({ aweme_id: idData.aweme_id }, buildAmagiRequestConfig())
+    const awemeId = idData.aweme_id
+    const workInfo = await fetchDouyinWorkDetail(awemeId, async () => await douyinFetcher.parseWork({ aweme_id: awemeId }, buildAmagiRequestConfig()))
     const aweme = readPath(workInfo, ['data', 'aweme_detail']) || readPath(workInfo, ['data', 'data', 'aweme_detail'])
     const secUid = readString(aweme, ['author', 'sec_uid'])
     if (!secUid) {

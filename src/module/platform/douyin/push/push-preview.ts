@@ -6,6 +6,7 @@ import { getDouyinID } from '@/module/platform/douyin/getid'
 import { buildDouyinLivePayload } from '@/module/platform/douyin/shared/live'
 import { buildDouyinWorkShareUrl, toDouyinShortUrl } from '@/module/platform/douyin/shared/share-url'
 import { resolveDouyinWorkCoverUrl } from '@/module/platform/douyin/shared/work-images'
+import { fetchDouyinWorkDetail } from '@/module/platform/douyin/shared/work-detail'
 import type { DouyinLiveItem, DouyinRoomData } from '@/module/platform/douyin/types'
 import type { DouyinAweme } from '@/module/platform/douyin/work-type'
 import { buildAmagiRequestConfig, douyinFetcher } from '@/module/utils/amagi/amagi-client'
@@ -112,9 +113,10 @@ export class DouyinPushPreview extends Base {
       return { ok: false, message: '该链接不是作品链接，请提供视频/图集/文章链接' }
     }
 
-    const workData = await douyinFetcher.parseWork({
-      aweme_id: iddata.aweme_id
-    }, buildAmagiRequestConfig()) as WorkDataResponse
+    const awemeId = iddata.aweme_id
+    const workData = await fetchDouyinWorkDetail(awemeId, async () => await douyinFetcher.parseWork({
+      aweme_id: awemeId
+    }, buildAmagiRequestConfig())) as WorkDataResponse
     const aweme = getAweme(workData)
     if (!aweme) return { ok: false, message: '获取作品详情失败，作品可能已被删除或设为私密' }
 

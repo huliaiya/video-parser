@@ -103,12 +103,12 @@ describe('React template branding contract', () => {
     expect(defaultLayout).not.toContain('Power By')
     expect(defaultLayout).not.toContain('YUNZAI-PLUGIN')
 
-    // frameworkLogo 仍从 DefaultLayout 导出，供 handlerError 的版本网格使用
+    // frameworkLogo 仍从 DefaultLayout 导出，但已无模板使用（错误卡片不再画框架图标）
     expect(defaultLayout).toContain('export const frameworkLogo')
     expect(filesReferencing(FRAMEWORK_LOGO)).toEqual([DEFAULT_LAYOUT])
     expect(filesReferencing('/image/jiuli-logo.gif')).toEqual([DEFAULT_LAYOUT])
     expect(templateSources.filter(({ source }) => /src=\{frameworkLogo\(/.test(source)).map(({ file }) => file).sort())
-      .toEqual([HANDLER_ERROR])
+      .toEqual([])
   })
 
   it('keeps the original footer height as a silent spacer in DefaultLayout', () => {
@@ -120,22 +120,20 @@ describe('React template branding contract', () => {
     expect(defaultLayout).not.toContain(VP_LOGO_TAG)
   })
 
-  it('keeps one framework mark and one vector plugin mark in the error poster version grid', () => {
-    // 正文那份是出错环境的框架/插件版本（截图报 bug 最先要读的），页脚那份是品牌带，
-    // 不算重复：上游同样是页脚 + 正文各一份，本仓照上游来。
+  it('keeps the error poster free of framework/plugin marks, versions and community contacts', () => {
     expect(handlerError).toContain('ctx={props.ctx}')
     expect(handlerError).not.toMatch(FOOTER_SUPPRESSION)
 
     expect(handlerError).not.toContain(PLUGIN_LOGO)
     expect(handlerError).not.toContain(INLINE_PLUGIN_LOGO_PATH_DATA)
-    expect(countOf(handlerError, VP_LOGO_TAG)).toBe(1)
-    expect(handlerError).toContain('<VpLogo className="h-16 w-auto" color={accentColor} viewBox="0 0 230 221" />')
-    expect(handlerError).toContain("import { DefaultLayout, frameworkLogo } from '../../../components/DefaultLayout'")
-    expect(countOf(handlerError, 'src={frameworkLogo(props.ctx.version?.poweredBy)}')).toBe(1)
+    expect(countOf(handlerError, VP_LOGO_TAG)).toBe(0)
+    expect(handlerError).not.toContain('frameworkLogo')
     expect(handlerError).not.toContain(FRAMEWORK_LOGO)
     expect(handlerError).not.toContain('/image/jiuli-logo.gif')
+    expect(handlerError).not.toContain('795874649')
+    expect(handlerError).not.toContain('QQ 群')
 
-    // 除了版本网格那张框架图，其余资源都必须是这张海报自己目录下的（适配器角标等）
+    // 所有资源都必须是这张海报自己目录下的（适配器角标等）
     const errorAssets = assetReferences.filter(reference => reference.file === HANDLER_ERROR)
     expect(errorAssets.length).toBeGreaterThan(0)
     for (const reference of errorAssets) {

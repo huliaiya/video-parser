@@ -3,6 +3,7 @@ import { Base } from '@/module/utils/host/Base'
 import Config from '@/module/utils/config/Config'
 import { Networks } from '@/module/utils/Network/index'
 import { downloadVideo } from '@/module/utils/host/upload'
+import { Render } from '@/module/utils/render/Render'
 import { wasMessageSent } from '@/module/utils/primitives/send-result'
 import { runMediaTasks, VIDEO_DOWNLOAD_TIMEOUT_MS } from '@/module/utils/parse/media-tasks'
 import { parseSucceeded, parseUnresolved, type ParseAttempt } from '@/module/utils/parse/parse-outcome'
@@ -27,9 +28,17 @@ export interface FacebookVideoInfo {
   /** 时长（毫秒） */
   durationMs: number
   author: string
+  /** 作者头像 */
+  authorAvatar: string
   likeCount: number
   commentCount: number
   shareCount: number
+  /** 视频宽 */
+  width: number
+  /** 视频高 */
+  height: number
+  /** 规范化后的分享链接 */
+  shareUrl: string
   /** 作品 ID（reel/video 路径里的数字，取不到为空串） */
   videoId: string
 }
@@ -97,19 +106,27 @@ export const normalizeFacebookVideo = (html: string, pageUrl = ''): FacebookVide
   const title = readMeta(source, 'og:title').replace(/\s*\|\s*Facebook\s*$/, '')
   const canonical = source.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] ?? pageUrl
   const videoId = canonical?.match(/\/(?:reel|videos?|watch)\/(\d+)/)?.[1] ?? ''
-  const authorMatch = source.match(/user:\{name:"([^"]*)"/)
+  const authorMatch = source.match(/user:\{name:"((?:[^"\\]|\\.)*)"/)
   const author = authorMatch?.[1] ? decodeHtml(authorMatch[1]) : ''
+  const authorAvatarMatch = source.match(/user:\{name:"(?:[^"\\]|\\.)*",profile_pic_url:"([^"]*)"/)
+  const authorAvatar = authorAvatarMatch?.[1] ? decodeHtml(authorAvatarMatch[1]) : ''
+  const captionMatch = source.match(/caption:\{text:"((?:[^"\\]|\\.)*)"/)
+  const caption = captionMatch?.[1] ? decodeHtml(captionMatch[1]) : ''
 
   return {
-    title,
+    title: caption || title,
     videoUrl: videoUrls[0]!,
     videoUrls,
     cover: readMeta(source, 'og:image'),
     durationMs: matchNumber(source, 'video_duration'),
     author,
+    authorAvatar,
     likeCount: matchNumber(source, 'like_count'),
     commentCount: matchNumber(source, 'comment_count'),
     shareCount: matchNumber(source, 'share_count'),
+    width: Number(readMeta(source, 'og:video:width')) || 0,
+    height: Number(readMeta(source, 'og:video:height')) || 0,
+    shareUrl: canonical,
     videoId
   }
 }
@@ -150,6 +167,27 @@ export class Facebook extends Base {
     this.workType = 'video'
     let producedOutput = false
 
+    const sendInfo = async (signal: AbortSignal): Promise<void> => {
+      if (signal.aborted) return
+      const img = await Render('facebook/info', {
+        title: video.title,
+        author: video.author,
+        authorAvatar: video.authorAvatar,
+        cover: video.cover,
+        durationMs: video.durationMs,
+        likeCount: video.likeCount,
+        commentCount: video.commentCount,
+        shareCount: video.shareCount,
+        width: video.width,
+        height: video.height,
+        videoId: video.videoId,
+        shareUrl: video.shareUrl
+      })
+      if (!img || signal.aborted) return
+      const replyResult = await this.e!.reply!(img)
+      if (!signal.aborted && wasMessageSent(replyResult)) producedOutput = true
+    }
+
     const sendVideo = async (signal: AbortSignal): Promise<void> => {
       const sent = await downloadVideo(this.e!, {
         video_url: video.videoUrl,
@@ -169,12 +207,14 @@ export class Facebook extends Base {
     }
 
     await runMediaTasks({
+      poster: sendInfo,
       video: sendVideo
     }, {
       context,
       taskTimeoutMs: { video: VIDEO_DOWNLOAD_TIMEOUT_MS },
       onTaskFailure: ({ task, error }) => {
-        vpLogger.error(`[Facebook] ${task === 'video' ? '视频下载与发送' : task}任务失败`, error)
+        const taskLabel = task === 'video' ? '视频下载与发送' : '信息卡渲染与发送'
+        vpLogger.error(`[Facebook] ${taskLabel}任务失败`, error)
       }
     })
 
