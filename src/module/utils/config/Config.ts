@@ -254,7 +254,8 @@ export class Cfg {
       bilibili: asCookieString(raw.bilibili),
       douyin: asCookieString(raw.douyin),
       kuaishou: asCookieString(raw.kuaishou),
-      xiaohongshu: asCookieString(raw.xiaohongshu)
+      xiaohongshu: asCookieString(raw.xiaohongshu),
+      tiktok: asCookieString(raw.tiktok)
     }
   }
 

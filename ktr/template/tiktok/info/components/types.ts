@@ -1,5 +1,17 @@
 /** 本模板的数据类型（路由 index.tsx 与 components/ 实现共用）。 */
 
+/** 信息卡评论区里的一条评论 */
+export interface TikTokInfoComment {
+  /** 作者昵称 */
+  author: string
+  /** 作者头像（已转 data URL） */
+  authorAvatar: string
+  /** 评论正文 */
+  text: string
+  /** 点赞数 */
+  likes: number
+}
+
 /**
  * TikTok 视频信息组件属性接口
  */
@@ -10,7 +22,7 @@ export interface TikTokInfoData {
   author: string
   /** 作者头像 URL（data URL） */
   authorAvatar: string
-  /** 封面图 URL（data URL） */
+  /** 视频封面 URL（data URL） */
   cover: string
   /** 点赞数 */
   likeCount: number
@@ -30,4 +42,6 @@ export interface TikTokInfoData {
   createTime: number
   musicTitle?: string
   musicAuthor?: string
+  /** 评论区（最多 tiktok.numcomment 条） */
+  comments?: TikTokInfoComment[]
 }

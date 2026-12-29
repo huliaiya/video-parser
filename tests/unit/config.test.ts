@@ -126,7 +126,7 @@ describe('Cfg', () => {
     async function cfgWithCookies (yaml: string): Promise<Cfg> {
       const root = await createConfigRoot()
       await writeFile(join(root, 'config', 'config', 'cookies.yaml'), yaml)
-      await writeFile(join(root, 'config', 'default_config', 'cookies.yaml'), 'douyin:\nbilibili:\nkuaishou:\nxiaohongshu:\n')
+      await writeFile(join(root, 'config', 'default_config', 'cookies.yaml'), 'douyin:\nbilibili:\nkuaishou:\nxiaohongshu:\ntiktok:\n')
       return createCfg(root)
     }
 
@@ -152,7 +152,7 @@ describe('Cfg', () => {
       const root = await createConfigRoot()
       const cfg = createCfg(root)
 
-      expect(cfg.cookies).toEqual({ bilibili: '', douyin: '', kuaishou: '', xiaohongshu: '' })
+      expect(cfg.cookies).toEqual({ bilibili: '', douyin: '', kuaishou: '', xiaohongshu: '', tiktok: '' })
     })
 
     it('去掉首尾空白，纯空白视为没配置', async () => {
@@ -201,7 +201,7 @@ describe('Cfg', () => {
       // cookies 被当平台名集合用，也会整份交给 amagi，令牌混进去就多出一个「平台」并被当 ck 发出去
       const cfg = await cfgWithCookies('bilibili: "SESSDATA=placeholder"\nbilibiliRefreshToken: rt-placeholder\n')
 
-      expect(Object.keys(cfg.cookies).sort()).toEqual(['bilibili', 'douyin', 'kuaishou', 'xiaohongshu'].sort())
+      expect(Object.keys(cfg.cookies).sort()).toEqual(['bilibili', 'douyin', 'kuaishou', 'tiktok', 'xiaohongshu'].sort())
       expect(cfg.bilibiliRefreshToken).toBe('rt-placeholder')
     })
 
@@ -286,7 +286,8 @@ describe('Cfg', () => {
           bilibili: 'SESSDATA=local-new',
           douyin: 'local-douyin',
           kuaishou: 'local-kuaishou',
-          xiaohongshu: 'local-xiaohongshu'
+          xiaohongshu: 'local-xiaohongshu',
+          tiktok: ''
         })
       })
 
@@ -648,7 +649,7 @@ describe('Cfg', () => {
         expect(YAML.parse(await readFile(file, 'utf8'))).toEqual(saved)
         expect(await readFile(defaultFile)).toEqual(defaultBefore)
         expect(input).toEqual(before)
-        expect(Object.keys(cfg.cookies).sort()).toEqual(['bilibili', 'douyin', 'kuaishou', 'xiaohongshu'])
+        expect(Object.keys(cfg.cookies).sort()).toEqual(['bilibili', 'douyin', 'kuaishou', 'tiktok', 'xiaohongshu'])
       })
 
       it.each(['', '   '])('A19 条件组写拒绝空 cookie（%j）配非空令牌，输入及缓存不变', async (cookie) => {

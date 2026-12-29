@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/module/utils/render/Render', () => ({ Render: vi.fn() }))
 
-import { normalizeTikTokItem } from '../../src/module/platform/tiktok/parse/tiktok'
+import { mergeCookieHeaders, normalizeTikTokItem } from '../../src/module/platform/tiktok/parse/tiktok'
 import { GetTikTokLink } from '../../src/module/platform/tiktok/getid'
 
 const ITEM = {
@@ -59,6 +59,14 @@ const SAMPLE_HTML = `<!doctype html><html><head><title>TikTok</title></head><bod
     }
   })}</script>
 </body></html>`
+
+describe('mergeCookieHeaders', () => {
+  it('合并响应 cookie 与配置 cookie，同名键配置优先', () => {
+    expect(mergeCookieHeaders('ttwid=abc; tt_chain_token=old', 'tt_chain_token=new; sessionid=s1')).toBe('ttwid=abc; tt_chain_token=new; sessionid=s1')
+    expect(mergeCookieHeaders('', 'sessionid=s1')).toBe('sessionid=s1')
+    expect(mergeCookieHeaders('ttwid=abc', '')).toBe('ttwid=abc')
+  })
+})
 
 describe('normalizeTikTokItem', () => {
   it('从作品页内嵌 JSON 里抽出视频、作者、统计与音乐', () => {

@@ -23,5 +23,25 @@ export const tiktokInfoBasic: TikTokInfoData = {
   shareUrl: 'https://www.tiktok.com/@power306787878/video/7716064655793261845',
   createTime: 1796536310,
   musicTitle: '原聲 - 館長陳之漢',
-  musicAuthor: '館長陳之漢'
+  musicAuthor: '館長陳之漢',
+  comments: [
+    {
+      author: '故人已成情追憶',
+      authorAvatar: mockAvatar('故人', 120),
+      text: '這道菜真的不錯，我比較喜歡吃乾的',
+      likes: 6660
+    },
+    {
+      author: 'wahyu_anto',
+      authorAvatar: mockAvatar('wahyu', 120),
+      text: 'Ihh mantap',
+      likes: 3
+    },
+    {
+      author: '好棒棒喔',
+      authorAvatar: mockAvatar('棒棒', 120),
+      text: '你是在羵我嗎？',
+      likes: 588
+    }
+  ]
 }

@@ -47,7 +47,6 @@ export const REACT_TEMPLATE_ROUTES = [
   'other/version_warning',
   'statistics/global',
   'statistics/group',
-  'tiktok/comment',
   'tiktok/info',
   'xiaohongshu/comment',
   'xiaohongshu/noteInfo',

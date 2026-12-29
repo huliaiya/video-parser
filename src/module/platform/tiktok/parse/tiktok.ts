@@ -215,6 +215,29 @@ const cookieHeaderOf = (setCookie: unknown): string => {
     .join('; ')
 }
 
+/** 锅巴「基础配置」里填的 TikTok Cookie（未填为空串） */
+export const configuredTikTokCookie = (): string => Config.cookies.tiktok
+
+/**
+ * 合并两段 Cookie 头，同名键以后一段为准。
+ * @param base 基础 Cookie（如响应 set-cookie）
+ * @param override 覆盖 Cookie（如用户配置）
+ * @returns 拼接好的 Cookie 头
+ */
+export const mergeCookieHeaders = (base: string, override: string): string => {
+  const merged = new Map<string, string>()
+  for (const header of [base, override]) {
+    for (const pair of header.split(';')) {
+      const trimmed = pair.trim()
+      if (!trimmed) continue
+      const index = trimmed.indexOf('=')
+      if (index <= 0) continue
+      merged.set(trimmed.slice(0, index), trimmed.slice(index + 1))
+    }
+  }
+  return [...merged.entries()].map(([key, value]) => `${key}=${value}`).join('; ')
+}
+
 /** 经插件代理（CONNECT 隧道）发 GET；TikTok 在容器直连不通 */
 const tiktokGet = async <T>(url: string, headers: AxiosRequestConfig['headers'], timeout = 20000): Promise<AxiosResponse<T>> => {
   const proxy = resolveConnectProxy(resolveProxy(Config.request?.proxy))
@@ -235,16 +258,22 @@ const tiktokGet = async <T>(url: string, headers: AxiosRequestConfig['headers'],
  */
 export const fetchTikTokPage = async (url: string): Promise<TikTokPage | undefined> => {
   try {
-    const response = await tiktokGet<string>(url, {
+    const configured = configuredTikTokCookie()
+    const headers: Record<string, string> = {
       'User-Agent': TIKTOK_UA,
       Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
       Referer: TIKTOK_REFERER
-    })
-    if (response.status !== 200) return undefined
+    }
+    if (configured) headers.Cookie = configured
+    const response = await tiktokGet<string>(url, headers)
+    if (response.status !== 200) {
+      vpLogger.warn(`[TikTok] 页面抓取返回 ${response.status}${response.status === 401 || response.status === 403 || response.status === 429 ? '，可能被风控限制，请在锅巴基础配置填写 TikTok Cookie' : ''}`)
+      return undefined
+    }
     const html = typeof response.data === 'string' ? response.data : String(response.data ?? '')
     const finalUrl = String((response.request as { res?: { responseUrl?: string } } | undefined)?.res?.responseUrl || url)
-    return { html, finalUrl, cookie: cookieHeaderOf(response.headers?.['set-cookie']) }
+    return { html, finalUrl, cookie: mergeCookieHeaders(cookieHeaderOf(response.headers?.['set-cookie']), configured) }
   } catch (error) {
     vpLogger.warn('[TikTok] 页面抓取失败', error)
     return undefined
@@ -363,7 +392,10 @@ export class TikTok extends Base {
 
     const fetched = await fetchTikTokVideo(data.url)
     if (!fetched) {
-      await this.e!.reply!('TikTok 视频数据获取失败，链接可能已失效或需要登录')
+      const hint = configuredTikTokCookie()
+        ? '；若仍失败可更新锅巴「基础配置」里的 TikTok Cookie'
+        : '，可在锅巴「基础配置」填写 TikTok Cookie 后重试'
+      await this.e!.reply!(`TikTok 视频数据获取失败，链接可能已失效或需要登录${hint}`)
       return parseUnresolved(`TikTok 页面未返回视频数据: ${data.url}`)
     }
     const { video, cookie } = fetched
@@ -402,34 +434,12 @@ export class TikTok extends Base {
         shareUrl: video.shareUrl,
         createTime: video.createTime,
         musicTitle: video.musicTitle,
-        musicAuthor: video.musicAuthor
+        musicAuthor: video.musicAuthor,
+        comments
       })
       const result = await this.e!.reply!(img)
       if (!signal.aborted && wasMessageSent(result)) producedOutput = true
     }
-
-    const sendComment = comments.length > 0
-      ? async (signal: AbortSignal): Promise<void> => {
-        if (signal.aborted) return
-        const img = await Render('tiktok/comment', {
-          Type: video.imageUrls.length > 0 && video.videoUrls.length === 0 ? '图集' : '视频',
-          CommentLength: video.commentCount,
-          likeCount: video.likeCount,
-          shareCount: video.shareCount,
-          collectCount: video.collectCount,
-          playCount: video.playCount,
-          Author: video.author,
-          AuthorAvatar: authorAvatarDataUrl,
-          CreateTime: video.createTime,
-          share_url: video.shareUrl,
-          cover: coverDataUrl,
-          title: video.title,
-          CommentsData: comments
-        })
-        const result = await this.e!.reply!(img)
-        if (!signal.aborted && wasMessageSent(result)) producedOutput = true
-      }
-      : undefined
 
     const sendVideo = video.videoUrls.length > 0
       ? async (signal: AbortSignal): Promise<void> => {
@@ -459,13 +469,12 @@ export class TikTok extends Base {
 
     await runMediaTasks({
       poster: sendInfo,
-      video: sendVideo,
-      comment: sendComment
+      video: sendVideo
     }, {
       context,
       taskTimeoutMs: { video: VIDEO_DOWNLOAD_TIMEOUT_MS },
       onTaskFailure: ({ task, error }) => {
-        const taskLabel = task === 'video' ? '视频下载与发送' : task === 'comment' ? '评论图渲染与发送' : '信息卡渲染与发送'
+        const taskLabel = task === 'video' ? '视频下载与发送' : '信息卡渲染与发送'
         vpLogger.error(`[TikTok] ${taskLabel}任务失败`, error)
       }
     })

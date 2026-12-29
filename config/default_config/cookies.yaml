@@ -13,3 +13,6 @@ kuaishou:
 
 # 小红书ck
 xiaohongshu:
+
+# TikTok ck（可选，登录 tiktok.com 后复制请求头里的 Cookie；遇到「数据获取失败」时填写）
+tiktok:

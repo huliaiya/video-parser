@@ -124,7 +124,7 @@ describe('webui/config-view', () => {
     expect(view.meta.authKeySet).toBe(true)
     expect(view.amagi.cookies.bilibili).toBe('SESSDATA=placeholder')
     expect('bilibiliRefreshToken' in view.amagi.cookies).toBe(false)
-    expect(view.local.cookies).toBeUndefined()
+    expect(view.local.cookies).toBeDefined()
   })
 
   it('读侧：包含 a3b93b28 新增的 app.cache 9 项与 forwardAuthor 3 项', async () => {

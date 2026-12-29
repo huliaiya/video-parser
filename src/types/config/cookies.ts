@@ -12,4 +12,5 @@ export interface CookiesConfig {
   douyin: string
   kuaishou: string
   xiaohongshu: string
+  tiktok: string
 }

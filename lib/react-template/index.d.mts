@@ -44,7 +44,6 @@ interface TemplateRegistry {
   'other/version_warning': typeof import('../../ktr/template/other/version_warning/index').default
   'statistics/global': typeof import('../../ktr/template/statistics/global/index').default
   'statistics/group': typeof import('../../ktr/template/statistics/group/index').default
-  'tiktok/comment': typeof import('../../ktr/template/tiktok/comment/index').default
   'tiktok/info': typeof import('../../ktr/template/tiktok/info/index').default
   'xiaohongshu/comment': typeof import('../../ktr/template/xiaohongshu/comment/index').default
   'xiaohongshu/noteInfo': typeof import('../../ktr/template/xiaohongshu/noteInfo/index').default

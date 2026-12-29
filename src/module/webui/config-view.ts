@@ -27,7 +27,7 @@ import type {
 
 const FORBIDDEN_TARGETS = new Set(['app.APIServerAuthKey', 'cookies.bilibiliRefreshToken'])
 
-const COOKIE_PLATFORMS = new Set(['bilibili', 'douyin', 'kuaishou', 'xiaohongshu'])
+const COOKIE_PLATFORMS = new Set(['bilibili', 'douyin', 'kuaishou', 'xiaohongshu', 'tiktok'])
 
 const PLATFORM_MODULES = new Set<ConfigName>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok'])
 
