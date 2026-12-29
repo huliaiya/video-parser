@@ -4,6 +4,7 @@ import { DouYin, getDouyinID } from '@/module/platform/douyin/index'
 import { Xiaohongshu, getXiaohongshuID } from '@/module/platform/xiaohongshu/index'
 import { HuiSen, GetHuiSenID } from '@/module/platform/huisen/index'
 import { Hongguo, GetHongguoShare } from '@/module/platform/hongguo/index'
+import { Facebook, GetFacebookLink } from '@/module/platform/facebook/index'
 import Config from '@/module/utils/config/Config'
 import Common from '@/module/utils/host/Common'
 import UploadRecord from '@/module/utils/media/UploadRecord'
@@ -183,7 +184,8 @@ const PLATFORM_ROUTE_SWITCH = (): Record<SupportedPlatform, boolean | undefined>
     kuaishou: getConfigValue(kuaishou?.switch, kuaishou?.kuaishoutool),
     xiaohongshu: Config.xiaohongshu?.switch,
     huisen: Config.huisen?.switch,
-    hongguo: Config.hongguo?.switch
+    hongguo: Config.hongguo?.switch,
+    facebook: Config.facebook?.switch
   }
 }
 
@@ -216,7 +218,8 @@ const PLATFORM_LINK_FILTER: Record<SupportedPlatform, ReadonlySet<SupportedPlatf
   kuaishou: new Set<SupportedPlatform>(['kuaishou']),
   xiaohongshu: new Set<SupportedPlatform>(['xiaohongshu']),
   huisen: new Set<SupportedPlatform>(['huisen']),
-  hongguo: new Set<SupportedPlatform>(['hongguo'])
+  hongguo: new Set<SupportedPlatform>(['hongguo']),
+  facebook: new Set<SupportedPlatform>(['facebook'])
 }
 
 /** 平台处理器拿到的 `e.msg` 已经是派发器切好的单条链接，这里只是二次入口的兜底。 */
@@ -330,8 +333,8 @@ const recordParseStatistics = async (
   }
 }
 
-/** 只有这四个平台有统计表列；回森 / 红果暂不写解析统计与媒体度量 */
-const STATISTICS_PLATFORMS: ReadonlySet<Platform> = new Set<Platform>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu'])
+/** 有统计表列的平台；新增平台时这里与 StatisticsPlatform / statistics.ts 的 PLATFORMS 同步 */
+const STATISTICS_PLATFORMS: ReadonlySet<Platform> = new Set<Platform>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo'])
 
 const toStatisticsPlatform = (platform: Platform): StatisticsPlatform | undefined =>
   STATISTICS_PLATFORMS.has(platform) ? platform as StatisticsPlatform : undefined
@@ -535,7 +538,8 @@ export class vpTools extends plugin<'message'> {
       kuaishou: { businessName: '快手视频解析', run: async event => await this._kuaishou(event) },
       xiaohongshu: { businessName: '小红书笔记解析', run: async (event, context) => await this._xiaohongshu(event, { ...options, context }) },
       huisen: { businessName: '回森视频解析', run: async (event, context) => await this._huisen(event, { ...options, context }) },
-      hongguo: { businessName: '红果短剧解析', run: async (event, context) => await this._hongguo(event, { ...options, context }) }
+      hongguo: { businessName: '红果短剧解析', run: async (event, context) => await this._hongguo(event, { ...options, context }) },
+      facebook: { businessName: 'Facebook视频解析', run: async (event, context) => await this._facebook(event, { ...options, context }) }
     }
 
     const seen = new Set<string>()
@@ -1057,10 +1061,15 @@ export class vpTools extends plugin<'message'> {
   async _huisen (e: CommandEvent, options: ParseOptions = {}): Promise<ParseAttempt<unknown>> {
     const url = firstPlatformLink('huisen', e.msg)
     if (!url) return parseUnresolved(`消息里抽不出回森链接: ${e.msg}`)
+    // 计时从 GetHuiSenID 之前开始：短链还原的网络往返也是用户等的那段时间。
+    const startedAt = Date.now()
     const idAttempt = await GetHuiSenID(url)
     if (isParseUnresolved(idAttempt)) return idAttempt
     const huisen = new HuiSen(e)
-    return await huisen.parse(idAttempt.value, options.context)
+    const result = await huisen.parse(idAttempt.value, options.context)
+    if (isParseUnresolved(result)) return result
+    await recordParseStatistics(e, 'huisen', { workType: huisen.workType, durationMs: Date.now() - startedAt })
+    return result
   }
 
   /**
@@ -1075,10 +1084,37 @@ export class vpTools extends plugin<'message'> {
   async _hongguo (e: CommandEvent, options: ParseOptions = {}): Promise<ParseAttempt<unknown>> {
     const url = firstPlatformLink('hongguo', e.msg)
     if (!url) return parseUnresolved(`消息里抽不出红果短剧链接: ${e.msg}`)
+    // 计时从 GetHongguoShare 之前开始：短链还原的网络往返也是用户等的那段时间。
+    const startedAt = Date.now()
     const shareAttempt = await GetHongguoShare(url)
     if (isParseUnresolved(shareAttempt)) return shareAttempt
     const hongguo = new Hongguo(e)
-    return await hongguo.parse(shareAttempt.value, options.context)
+    const result = await hongguo.parse(shareAttempt.value, options.context)
+    if (isParseUnresolved(result)) return result
+    await recordParseStatistics(e, 'hongguo', { workType: hongguo.workType, durationMs: Date.now() - startedAt })
+    return result
+  }
+
+  /**
+   * @param e 事件对象
+   * @returns 处理结果
+   */
+  async facebook (e: CommandEvent): Promise<boolean> {
+    if (!isVideoToolEnabled(Config.app)) return false
+    return await this.dispatchLinks(e, e.msg || '')
+  }
+
+  async _facebook (e: CommandEvent, options: ParseOptions = {}): Promise<ParseAttempt<unknown>> {
+    const url = firstPlatformLink('facebook', e.msg)
+    if (!url) return parseUnresolved(`消息里抽不出 Facebook 链接: ${e.msg}`)
+    const startedAt = Date.now()
+    const linkAttempt = GetFacebookLink(url)
+    if (isParseUnresolved(linkAttempt)) return linkAttempt
+    const facebook = new Facebook(e)
+    const result = await facebook.parse(linkAttempt.value, options.context)
+    if (isParseUnresolved(result)) return result
+    await recordParseStatistics(e, 'facebook', { workType: facebook.workType, durationMs: Date.now() - startedAt })
+    return result
   }
 
   /**

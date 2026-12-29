@@ -1270,7 +1270,7 @@ export const handlerError: React.FC<PosterProps<ApiErrorData>> = (props) => {
                   GitHub Issue
                 </p>
                 <p className="text-xl break-all" style={{ color: secondaryColor }}>
-                  https://github.com/ikenxuan/kkkkkk-10086/issues/new/choose
+                  https://github.com/huliaiya/video-parser/issues/new/choose
                 </p>
               </div>
               <div>
@@ -1278,7 +1278,7 @@ export const handlerError: React.FC<PosterProps<ApiErrorData>> = (props) => {
                   GitHub Repository
                 </p>
                 <p className="text-xl break-all" style={{ color: secondaryColor }}>
-                  https://github.com/ikenxuan/kkkkkk-10086
+                  https://github.com/huliaiya/video-parser
                 </p>
               </div>
               <div>

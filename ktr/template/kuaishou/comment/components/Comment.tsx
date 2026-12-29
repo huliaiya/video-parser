@@ -190,7 +190,7 @@ export const KuaishouComment: React.FC<PosterProps<KuaishouCommentData>> = React
         <img
           src="https://t.alcy.cc/mp"
           alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          className="absolute inset-0 w-full h-full object-cover opacity-20"
           referrerPolicy="no-referrer"
         />
         <div className="absolute inset-0 bg-background/60" />

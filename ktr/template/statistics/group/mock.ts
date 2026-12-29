@@ -51,11 +51,11 @@ export const groupFull: GroupStatisticsData = {
   groupAvatar: 'https://p.qlogo.cn/gh/114514114/114514114/640',
   generatedAt: '2026-09-29 21:40',
 
-  // == platformData 四项之和 1836+742+233+108
-  groupTotalParses: 2919,
+  // == platformData 七项之和 1836+742+233+108+63+42+21
+  groupTotalParses: 3045,
   groupUniqueUsers: 21,
-  // 2919 / 21，整除
-  parsesPerUser: 139,
+  // 3045 / 21，整除
+  parsesPerUser: 145,
   activeDays: 23,
   topPlatform: 'douyin',
 
@@ -64,7 +64,10 @@ export const groupFull: GroupStatisticsData = {
     { platform: 'douyin', count: 1836, users: 21 },
     { platform: 'bilibili', count: 742, users: 14 },
     { platform: 'kuaishou', count: 233, users: 6 },
-    { platform: 'xiaohongshu', count: 108, users: 4 }
+    { platform: 'xiaohongshu', count: 108, users: 4 },
+    { platform: 'huisen', count: 63, users: 5 },
+    { platform: 'hongguo', count: 42, users: 3 },
+    { platform: 'facebook', count: 21, users: 2 }
   ],
   // 前 7 天全 0：这个群是升级几天后才开始有按天记录的，生产端补 0 而不是不给点
   trend: toTrend([
@@ -127,16 +130,19 @@ export const groupFull: GroupStatisticsData = {
       segments: [
         { platform: 'douyin', count: 143 },
         { platform: 'kuaishou', count: 41 },
-        { platform: 'xiaohongshu', count: 12 }
+        { platform: 'xiaohongshu', count: 3 },
+        { platform: 'huisen', count: 4 },
+        { platform: 'hongguo', count: 3 },
+        { platform: 'facebook', count: 2 }
       ],
       avatar: 'https://q1.qlogo.cn/g?b=qq&nk=888999000&s=640'
     }
   ],
 
-  // 逐项 == 下面 platformHourly 四个平台同小时之和；总和 864
+  // 逐项 == 下面 platformHourly 七个平台同小时之和；总和 906
   hourly: [
     18, 11, 6, 3, 2, 1, 4, 9, 21, 28, 34, 39,
-    52, 47, 43, 38, 41, 46, 58, 67, 79, 88, 71, 58
+    53, 48, 44, 39, 42, 47, 64, 73, 85, 94, 77, 64
   ],
   // 日均量纲：周六最高、周日回落，是群聊的常见形状
   weekday: [42.6, 35.2, 38.8, 41.4, 47.3, 52.8, 31.5],
@@ -157,11 +163,23 @@ export const groupFull: GroupStatisticsData = {
     {
       platform: 'xiaohongshu',
       values: [1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 3, 3, 3, 2]
+    },
+    {
+      platform: 'huisen',
+      values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3]
+    },
+    {
+      platform: 'hongguo',
+      values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2]
+    },
+    {
+      platform: 'facebook',
+      values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
     }
   ],
-  // 之和 == hourly 之和 864；视频独大是真实形态，树图就是为这个形状选的
+  // 之和 == hourly 之和 906；视频独大是真实形态，树图就是为这个形状选的
   workTypes: [
-    { workType: 'video', count: 612 },
+    { workType: 'video', count: 654 },
     { workType: 'gallery', count: 143 },
     { workType: 'collection', count: 48 },
     { workType: 'music', count: 26 },
@@ -170,7 +188,7 @@ export const groupFull: GroupStatisticsData = {
     { workType: 'dynamic', count: 4 },
     { workType: 'bangumi', count: 1 }
   ],
-  // 之和 811 < 864：剩下 53 次解析没采到耗时。两端连续为空的档已被生产端裁掉，这里照裁剪后的形态给
+  // 之和 811 < 906：剩下 95 次解析没采到耗时。两端连续为空的档已被生产端裁掉，这里照裁剪后的形态给
   metrics: [
     {
       metric: 'duration',
@@ -190,7 +208,7 @@ export const groupFull: GroupStatisticsData = {
   ],
 
   globalTotalGroups: 37,
-  globalTotalParses: 41_268,
+  globalTotalParses: 42_508,
 
   // 三个大号数字刻意落在不同的字符长度档，好让 media-format.ts 的 valueSizeClass 降档分支都能被看到一次
   mediaMetrics: {
@@ -209,11 +227,11 @@ export const groupFull: GroupStatisticsData = {
     averageDurationMs: 43_213,
     // == bilibili 那条的 maxDurationMs（两个平台里更长的那个）
     maxDurationMs: 214_000,
-    // == platforms 四项之和 4_764_729_344+5_153_960_755+337_641_472+811_597_824
+    // == platforms 各项之和 4_764_729_344+5_153_960_755+337_641_472+811_597_824（回森 / 红果 / Facebook 暂无媒体记录）
     totalBytes: 11_067_929_395,
     averageProcessingMs: 4_870,
-    // (2919 - 84) / 2919
-    successRate: 0.9712,
+    // (3045 - 87) / 3045
+    successRate: 0.9714,
     platforms: {
       douyin: {
         mediaCount: 1782,
@@ -250,6 +268,25 @@ export const groupFull: GroupStatisticsData = {
         durationSamples: 0,
         // 774MB / 587 条 ≈ 1.32MB 每条，图文为主所以单条比快手小
         totalBytes: 811_597_824
+      },
+      // 回森、红果、Facebook 当前的解析路径还没上报媒体度量，条目保留但全 0，平均值必须缺省
+      huisen: {
+        mediaCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
+      },
+      hongguo: {
+        mediaCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
+      },
+      facebook: {
+        mediaCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
       }
     }
   }
@@ -327,7 +364,7 @@ export const groupFresh: GroupStatisticsData = {
   metrics: [],
 
   globalTotalGroups: 37,
-  globalTotalParses: 41_268
+  globalTotalParses: 42_508
 }
 
 /**
@@ -426,5 +463,5 @@ export const groupMinimal: GroupStatisticsData = {
   ],
 
   globalTotalGroups: 37,
-  globalTotalParses: 41_268
+  globalTotalParses: 42_508
 }

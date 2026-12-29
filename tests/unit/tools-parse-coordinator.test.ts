@@ -112,6 +112,11 @@ vi.mock('../../src/module/platform/hongguo/index', () => ({
   Hongguo: class {}
 }))
 
+vi.mock('../../src/module/platform/facebook/index', () => ({
+  GetFacebookLink: vi.fn(),
+  Facebook: class {}
+}))
+
 vi.mock('../../src/module/utils/media/UploadRecord', () => ({ default: vi.fn() }))
 vi.mock('../../src/module/utils/host/upload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/module/utils/host/upload')>()),

@@ -206,8 +206,8 @@ describe('React template branding contract', () => {
   })
 
   it('routes error-report help to this Yunzai port instead of the Karin upstream', () => {
-    expect(handlerError).toContain('https://github.com/ikenxuan/kkkkkk-10086/issues/new/choose')
-    expect(handlerError).toContain('https://github.com/ikenxuan/kkkkkk-10086')
+    expect(handlerError).toContain('https://github.com/huliaiya/video-parser/issues/new/choose')
+    expect(handlerError).toContain('https://github.com/huliaiya/video-parser')
     expect(handlerError).not.toContain('https://github.com/ikenxuan/karin-plugin-kkk')
   })
 

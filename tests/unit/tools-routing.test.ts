@@ -32,6 +32,7 @@ const configMock = vi.hoisted(() => ({
   xiaohongshu: { switch: true },
   huisen: { switch: true },
   hongguo: { switch: true },
+  facebook: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -69,6 +70,10 @@ vi.mock('../../src/module/platform/huisen/index', () => ({
 vi.mock('../../src/module/platform/hongguo/index', () => ({
   Hongguo: class {},
   GetHongguoShare: vi.fn().mockResolvedValue(parseUnresolved('路由替身未提供红果短剧解析结果'))
+}))
+vi.mock('../../src/module/platform/facebook/index', () => ({
+  Facebook: class {},
+  GetFacebookLink: vi.fn(url => ({ outcome: 'succeeded', value: { url } }))
 }))
 vi.mock('../../src/module/platform/kuaishou/index', () => ({
   GetKuaishouID: doubles.getKuaishouID,
@@ -538,7 +543,7 @@ describe('tools 链接派发', () => {
 
 type RuleCarrier = { rule: Array<{ reg: RegExp, fnc: string }> }
 
-const PLATFORM_FNCS: readonly string[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo']
+const PLATFORM_FNCS: readonly string[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook']
 
 /**
  * 宿主按 `rule[]` 的数组顺序逐条 `reg.test(e.msg)`（TRSS-Yunzai d94cb7f8，lib/plugins/loader.js:299-305）。
@@ -638,7 +643,7 @@ describe('tools 平台开关语义', () => {
       const rules = await freshRules()
 
       expect(rules.filter(item => PLATFORM_FNCS.includes(item.fnc)).map(item => item.fnc))
-        .toEqual(['douyin', 'bilibili', 'xiaohongshu', 'huisen', 'hongguo'])
+        .toEqual(['douyin', 'bilibili', 'xiaohongshu', 'huisen', 'hongguo', 'facebook'])
     } finally {
       configMock.kuaishou.switch = true
     }
@@ -663,7 +668,7 @@ describe('tools 平台开关语义', () => {
   })
 
   // 自动重建命令表只重跑构造函数、不重新求值模块；先在开着时构造一次，惰性缓存才会在翻开关前就被填上
-  it.each(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo'] as const)('不 resetModules，同一份模块翻 %s 开关前后各构造一次，平台规则跟着变', platform => {
+  it.each(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook'] as const)('不 resetModules，同一份模块翻 %s 开关前后各构造一次，平台规则跟着变', platform => {
     const platformConfigs: Record<typeof platform, { switch: boolean }> = configMock
     const original = platformConfigs[platform]
     try {

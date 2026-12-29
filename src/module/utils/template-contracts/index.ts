@@ -16,7 +16,8 @@ export const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   kuaishou: '快手',
   xiaohongshu: '小红书',
   huisen: '回森',
-  hongguo: '红果短剧'
+  hongguo: '红果短剧',
+  facebook: 'Facebook'
 }
 
 /**

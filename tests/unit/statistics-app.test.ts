@@ -78,7 +78,10 @@ const emptyMedia = (): MediaMetricsSummary => ({
     douyin: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
     bilibili: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
     kuaishou: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+    xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
   }
 })
 
@@ -148,7 +151,10 @@ beforeEach(() => {
       douyin: 0,
       bilibili: 0,
       kuaishou: 0,
-      xiaohongshu: 0
+      xiaohongshu: 0,
+      huisen: 0,
+      hongguo: 0,
+      facebook: 0
     }
   })
   doubles.db.getHistoryCompleteFrom.mockResolvedValue('2020-01-01')
@@ -169,8 +175,8 @@ describe('群统计 handler', () => {
       { platform: 'douyin', userId: 'a', parseCount: 1 }
     ])
     doubles.db.getGroupUserRanking.mockResolvedValue([
-      { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0 },
-      { userId: 'b', totalParses: 1, douyin: 0, bilibili: 1, kuaishou: 0, xiaohongshu: 0 }
+      { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 },
+      { userId: 'b', totalParses: 1, douyin: 0, bilibili: 1, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 }
     ])
     const payload = await runGroup()
     expect(payload.topUsers).toEqual([
@@ -211,7 +217,10 @@ describe('群统计 handler', () => {
       douyin: 1,
       bilibili: 0,
       kuaishou: 0,
-      xiaohongshu: 0
+      xiaohongshu: 0,
+      huisen: 0,
+      hongguo: 0,
+      facebook: 0
     }))
     doubles.db.getGroupUserRanking.mockResolvedValue(sqlRows)
     const payload = await runGroup()
@@ -239,7 +248,10 @@ describe('群统计 handler', () => {
         douyin: 4,
         bilibili: 3,
         kuaishou: 2,
-        xiaohongshu: 1
+        xiaohongshu: 1,
+        huisen: 0,
+        hongguo: 0,
+        facebook: 0
       },
       {
         userId: 'b',
@@ -247,7 +259,10 @@ describe('群统计 handler', () => {
         douyin: 0,
         bilibili: 0,
         kuaishou: 0,
-        xiaohongshu: 0
+        xiaohongshu: 0,
+        huisen: 0,
+        hongguo: 0,
+        facebook: 0
       }
     ])
     const payload = await runGroup()
@@ -381,7 +396,10 @@ describe('全局统计 handler', () => {
         douyin: 4,
         bilibili: 2,
         kuaishou: 0,
-        xiaohongshu: 0
+        xiaohongshu: 0,
+        huisen: 0,
+        hongguo: 0,
+        facebook: 0
       }
     ])
     doubles.db.getRecentHistory.mockResolvedValue([
@@ -391,7 +409,10 @@ describe('全局统计 handler', () => {
         douyin: 4,
         bilibili: 2,
         kuaishou: 100,
-        xiaohongshu: 0
+        xiaohongshu: 0,
+        huisen: 0,
+        hongguo: 0,
+        facebook: 0
       }
     ])
     doubles.db.getGlobalWorkTypeStats.mockResolvedValue([{

@@ -92,13 +92,43 @@ const PLATFORM_DAILY: PlatformTrendSeries[] = [
       11, 12, 14, 15, 19, 22, 16,
       13, 15
     ]
+  },
+  {
+    platform: 'huisen',
+    values: [
+      6, 7, 8, 9, 11, 13, 9,
+      7, 8, 9, 10, 12, 14, 10,
+      8, 9, 10, 11, 13, 15, 11,
+      9, 10, 11, 12, 14, 16, 12,
+      9, 10
+    ]
+  },
+  {
+    platform: 'hongguo',
+    values: [
+      3, 3, 4, 4, 5, 6, 4,
+      3, 4, 4, 5, 6, 7, 5,
+      4, 4, 5, 5, 6, 7, 5,
+      4, 4, 5, 6, 7, 8, 6,
+      4, 5
+    ]
+  },
+  {
+    platform: 'facebook',
+    values: [
+      2, 2, 3, 3, 4, 5, 3,
+      2, 3, 3, 4, 4, 5, 4,
+      3, 3, 4, 4, 5, 5, 6,
+      6, 5, 4, 4, 5, 5, 6,
+      6, 7
+    ]
   }
 ]
 
 const DAILY_TOTAL = toDailyTotal(PLATFORM_DAILY)
 
 /**
- * 常规体量的部署：几十个群、几百个用户、四个平台都有量。
+ * 常规体量的部署：几十个群、几百个用户、七个平台都有量。
  *
  * 榜单第四名刻意是 Bot 已经退掉的群：群名查不到，调用点回落成「群组 <群号>」，
  * 头像也拉不到、现场生成一张 dither 顶上。这一行是为了眼睛能看到那种回落排出来什么样。
@@ -108,9 +138,9 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
 
   totalGroups: 37,
   totalUsers: 412,
-  // == platformData 四项之和 24713+11842+3187+1526
-  totalParses: 41_268,
-  activePlatforms: 4,
+  // == platformData 七项之和 24713+11842+3187+1526+640+320+280
+  totalParses: 42_508,
+  activePlatforms: 7,
   statsSince: '2026-03-14',
 
   // 按 count 降序，与生产端一致；groups / users 是该平台上的去重群数和人数
@@ -118,26 +148,32 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
     { platform: 'douyin', count: 24_713, groups: 36, users: 389 },
     { platform: 'bilibili', count: 11_842, groups: 31, users: 268 },
     { platform: 'kuaishou', count: 3_187, groups: 19, users: 97 },
-    { platform: 'xiaohongshu', count: 1_526, groups: 14, users: 63 }
+    { platform: 'xiaohongshu', count: 1_526, groups: 14, users: 63 },
+    { platform: 'huisen', count: 640, groups: 9, users: 38 },
+    { platform: 'hongguo', count: 320, groups: 7, users: 21 },
+    { platform: 'facebook', count: 280, groups: 5, users: 14 }
   ],
   trend: toTrend(DAILY_TOTAL),
   dailyAverage: averageOf(DAILY_TOTAL),
   platformTrend: { dates: TREND_DATES, series: PLATFORM_DAILY },
-  // 逐项 == DAILY_TOTAL 里该星期几的平均值：周一 1575/5、周二 1670/5，其余四天各除 4
-  weekday: [315, 334, 363.25, 384, 467, 526, 401.75],
+  // 逐项 == DAILY_TOTAL 里该星期几的平均值（周一、周二各除 5，其余各除 4）
+  weekday: [330.2, 350.8, 380.75, 403.25, 490, 552.5, 422],
 
   topGroups: [
     {
       groupId: '726482915',
       name: '摸鱼研究所',
       avatar: 'https://p.qlogo.cn/gh/726482915/726482915/640',
-      totalParses: 6842,
+      totalParses: 6846,
       uniqueUsers: 58,
       segments: [
         { platform: 'douyin', count: 4210 },
         { platform: 'bilibili', count: 1903 },
         { platform: 'kuaishou', count: 512 },
-        { platform: 'xiaohongshu', count: 217 }
+        { platform: 'xiaohongshu', count: 197 },
+        { platform: 'huisen', count: 14 },
+        { platform: 'hongguo', count: 6 },
+        { platform: 'facebook', count: 4 }
       ]
     },
     {
@@ -314,7 +350,10 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
     { platform: 'kuaishou', workType: 'live', count: 147 },
     { platform: 'xiaohongshu', workType: 'gallery', count: 1012 },
     { platform: 'xiaohongshu', workType: 'video', count: 386 },
-    { platform: 'xiaohongshu', workType: 'article', count: 74 }
+    { platform: 'xiaohongshu', workType: 'article', count: 74 },
+    { platform: 'huisen', workType: 'video', count: 512 },
+    { platform: 'hongguo', workType: 'video', count: 246 },
+    { platform: 'facebook', workType: 'video', count: 210 }
   ],
   // 之和 23811 < totalParses：只有采到耗时的那部分解析进 metrics。两端连续为空的档已被生产端裁掉
   metrics: [
@@ -336,11 +375,11 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
   ],
 
   mediaMetrics: {
-    // == platforms 四项之和 2410+1432+205+312
+    // == platforms 各项之和 2410+1432+205+312（回森 / 红果暂无媒体记录）
     mediaCount: 4359,
     videoCount: 3648,
     audioCount: 36,
-    // == platforms 四项之和，也 == videoDurationMs + audioDurationMs
+    // == platforms 各项之和，也 == videoDurationMs + audioDurationMs
     totalDurationMs: 493_531_500,
     videoDurationMs: 485_791_500,
     audioDurationMs: 7_740_000,
@@ -350,7 +389,7 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
     averageDurationMs: 133_966,
     // == bilibili 那条的 maxDurationMs（两个平台里更长的那个）
     maxDurationMs: 7_215_000,
-    // == platforms 四项之和
+    // == platforms 各项之和（回森 / 红果暂无媒体记录）
     totalBytes: 83_734_400_000,
     averageProcessingMs: 4270,
     successRate: 0.968,
@@ -373,12 +412,16 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
       },
       // 快手、小红书当前的解析路径拿不到时长字段，averageDurationMs / maxDurationMs 必须整个缺省、不能写 0：模板按 undefined 决定那两格渲不渲染，补个 0 会被读成「解析出了空视频」
       kuaishou: { mediaCount: 205, totalDurationMs: 0, durationSamples: 0, totalBytes: 1_640_000_000 },
-      xiaohongshu: { mediaCount: 312, totalDurationMs: 0, durationSamples: 0, totalBytes: 942_000_000 }
+      xiaohongshu: { mediaCount: 312, totalDurationMs: 0, durationSamples: 0, totalBytes: 942_000_000 },
+      // 回森、红果、Facebook 当前的解析路径还没上报媒体度量，条目保留但全 0，平均值必须缺省
+      huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }
 
-/** 大号部署的逐日分平台次数：只有抖音和 B站有量，快手 / 小红书一条都没有，所以连序列都不出现 */
+/** 大号部署的逐日分平台次数：只有抖音和 B站有量，快手 / 小红书 / 回森 / 红果 / Facebook 一条都没有，所以连序列都不出现 */
 const LONG_PLATFORM_DAILY: PlatformTrendSeries[] = [
   {
     platform: 'douyin',
@@ -405,7 +448,7 @@ const LONG_PLATFORM_DAILY: PlatformTrendSeries[] = [
 const LONG_DAILY_TOTAL = toDailyTotal(LONG_PLATFORM_DAILY)
 
 /**
- * 大号数据 + 超长文本：总解析进位到「亿」、群名是断不开的长串、快手小红书一条都没有。
+ * 大号数据 + 超长文本：总解析进位到「亿」、群名是断不开的长串、快手小红书回森红果 Facebook 一条都没有。
  *
  * 三个榜单条目各盯一种排版风险：整串字母 + emoji 的群名（`break-all` 没生效就会撑破卡片）、
  * 超长中文频道名（截断和换行）、以及 QQBot 频道那种超出 `Number.MAX_SAFE_INTEGER`
@@ -581,9 +624,12 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
         maxDurationMs: 18_412_000,
         totalBytes: 1_884_663_118_442
       },
-      // 这两个平台一条都没解析过，全 0；平均值同样必须缺省而不是 0
+      // 这五个平台一条都没解析过，全 0；平均值同样必须缺省而不是 0
       kuaishou: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }

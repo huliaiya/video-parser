@@ -7,7 +7,7 @@
  */
 
 /** 统计覆盖的平台 */
-export type StatisticsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu'
+export type StatisticsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook'
 
 /** 解析内容形态 */
 export type StatisticsWorkType = 'video' | 'gallery' | 'collection' | 'article' | 'live' | 'bangumi' | 'dynamic' | 'music' | 'unknown'

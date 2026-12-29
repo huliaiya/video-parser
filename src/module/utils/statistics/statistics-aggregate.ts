@@ -1,5 +1,5 @@
 import { METRIC_BUCKETS, type ParseMetric, type ParseMetricBucketRow } from '@/module/db/metric-buckets'
-import type { ParseWorkType, StatisticsPlatform } from '@/types/database'
+import type { ParseHistoryRow, ParseWorkType, StatisticsPlatform } from '@/types/database'
 
 /**
  * 统计海报的**纯聚合层**：只做「行 → 图表数据」的变换，不碰数据库、不碰 bot API、不碰渲染。
@@ -321,7 +321,7 @@ export interface GlobalAggregateInput {
   /** 调用方已排除私聊的 群 × 人 × 平台 累计行 */
   allStats: Array<GroupStatRow & { groupId: string; updatedAt: string }>
   /** 群解析日粒度行，缺日期按 0 展示，不代表记录完整 */
-  historyData: Array<{ date: string; totalParses: number; douyin: number; bilibili: number; kuaishou: number; xiaohongshu: number }>
+  historyData: Array<Pick<ParseHistoryRow, 'date' | 'totalParses' | StatisticsPlatform>>
   /** 调用方已排除私聊的群首次解析日期 */
   firstSeen: Array<{ groupId: string; firstSeen: string }>
   /** 群解析内容形态行 */

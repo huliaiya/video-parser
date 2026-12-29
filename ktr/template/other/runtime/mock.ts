@@ -23,7 +23,7 @@ export const runtimeStable: RuntimeReportData = {
   snapshotAt: '2026/08/25 22:14:07',
   identity: {
     pluginName: 'video-parser',
-    pluginVersion: '2.39.3',
+    pluginVersion: '0.0.1',
     // 本仓跑在 Yunzai 上，这格填的是宿主名 + 宿主版本，不是 Karin 版本
     karinVersion: 'TRSS-Yunzai 3.1.6',
     releaseType: 'Stable',
@@ -33,7 +33,7 @@ export const runtimeStable: RuntimeReportData = {
   build: {
     // matched = lib/build-metadata.json 的版本和当前 package.json 一致
     state: 'matched',
-    version: '2.39.3',
+    version: '0.0.1',
     // formatBuildTime 的产物，模板侧还要用 `yyyy年MM月dd日 HH:mm` 反解出「多久以前」，换成 ISO 会解析失败、那半句相对时间直接消失
     buildTime: '2026年08月25日 21:40',
     shortCommitHash: '77e7636'
@@ -194,11 +194,11 @@ export const runtimeLongValues: RuntimeReportData = {
   ...runtimeStable,
   identity: {
     ...runtimeStable.identity,
-    pluginVersion: '2.41.0-dev.20261025.1a2b',
+    pluginVersion: '0.0.1',
     karinVersion: 'TRSS-Yunzai 3.1.6-beta.20261025',
     releaseType: 'Dev'
   },
-  build: { ...runtimeStable.build, state: 'mismatched', version: '2.41.0' },
+  build: { ...runtimeStable.build, state: 'mismatched', version: '0.0.1' },
   runtime: { ...runtimeStable.runtime, os: 'Linux 5.15.167.4-microsoft-standard-WSL2', platform: 'linux' },
   adapter: { ...runtimeStable.adapter, name: 'NapCat.Onebot', version: '4.8.124' },
   resources: { ...runtimeStable.resources, cpuModel: 'Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz', cpuCores: 64 },

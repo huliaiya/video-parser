@@ -13,6 +13,7 @@ import type {
   CookiesConfig,
   DouyinConfig,
   HongguoConfig,
+  FacebookConfig,
   HuisenConfig,
   KuaishouConfig,
   PluginConfigMap,
@@ -69,6 +70,7 @@ const CONFIG_NAMES: ConfigName[] = [
   'bilibili',
   'cookies',
   'douyin',
+  'facebook',
   'hongguo',
   'huisen',
   'kuaishou',
@@ -98,10 +100,16 @@ const asCookieString = (value: unknown): string => {
  * @param proxy 用户配置里的 `request.proxy` 段
  * @returns 开关关着或整段没配时为 `false`
  */
-export const resolveProxy = (proxy: ProxyConfig | undefined): ResolvedProxy =>
-  proxy?.switch
-    ? { host: proxy.host, port: Number(proxy.port), protocol: proxy.protocol, auth: proxy.auth }
-    : false
+export const resolveProxy = (proxy: ProxyConfig | undefined): ResolvedProxy => {
+  if (!proxy?.switch) return false
+  const { username = '', password = '' } = proxy.auth ?? {}
+  return {
+    host: proxy.host,
+    port: Number(proxy.port),
+    protocol: proxy.protocol,
+    ...(username || password ? { auth: { username, password } } : {})
+  }
+}
 
 /**
  * `source` 里有没有 `target` 缺的键（含嵌套）。
@@ -277,6 +285,10 @@ export class Cfg {
 
   get hongguo (): HongguoConfig {
     return this.getDefOrConfig('hongguo')
+  }
+
+  get facebook (): FacebookConfig {
+    return this.getDefOrConfig('facebook')
   }
 
   get request (): RequestConfig {

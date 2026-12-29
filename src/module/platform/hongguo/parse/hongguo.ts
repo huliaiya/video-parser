@@ -3,6 +3,7 @@ import Config from '@/module/utils/config/Config'
 import { downloadVideo } from '@/module/utils/host/upload'
 import { wasMessageSent } from '@/module/utils/primitives/send-result'
 import { runMediaTasks, VIDEO_DOWNLOAD_TIMEOUT_MS } from '@/module/utils/parse/media-tasks'
+import { Render } from '@/module/utils/render/Render'
 import { parseSucceeded, parseUnresolved, type ParseAttempt } from '@/module/utils/parse/parse-outcome'
 import { vpLogger } from '@/module/utils/primitives/logger'
 import { isRecord } from '@/module/utils/primitives/record'
@@ -32,8 +33,6 @@ export interface HongguoSeries {
 
 const toStringValue = (value: unknown): string => typeof value === 'string' ? value.trim() : ''
 const toNumberValue = (value: unknown): number => Number.isFinite(Number(value)) ? Number(value) : 0
-
-const formatCount = (value: number): string => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
 const extractQuery = (url: string, key: string): string => {
   try {
@@ -77,29 +76,26 @@ export const normalizeHongguoSeries = (data: HongguoShareData): HongguoSeries =>
 }
 
 /**
- * 组装发给用户的剧集信息文本
+ * 组装给模板 `hongguo/info` 的剧集信息数据
  * @param series 归一化后的剧集信息
- * @returns 纯文本信息
+ * @returns 模板数据
  */
-export const buildHongguoText = (series: HongguoSeries): string => {
-  const lines: string[] = []
-  if (series.title) lines.push(`剧名：${series.title}`)
-  if (series.currentEpisode || series.totalEpisodes) {
-    lines.push(`集数：第 ${series.currentEpisode || 1} 集${series.totalEpisodes ? ` / 共 ${series.totalEpisodes} 集` : ''}`)
-  }
-  if (series.category) lines.push(`分类：${series.category}`)
-  if (series.popularity) lines.push(`热度：${formatCount(series.popularity)}`)
-  if (series.playCount) lines.push(`播放：${formatCount(series.playCount)}`)
-  if (series.likeCount) lines.push(`点赞：${formatCount(series.likeCount)}`)
-  if (series.width && series.height) lines.push(`规格：${series.width}×${series.height}`)
-  if (series.bookId) lines.push(`内容ID：${series.bookId}`)
-  if (series.vid) lines.push(`当前集VID：${series.vid}`)
-  if (series.intro) lines.push(`简介：${series.intro.slice(0, 80)}`)
-  if (series.playUrl) {
-    lines.push('提示：试看为 30 秒切片，全集需「红果免费短剧」App 内观看；直链签名会过期，过期后重新解析即可。')
-  }
-  return lines.join('\n')
-}
+export const buildHongguoInfoData = (series: HongguoSeries) => ({
+  title: series.title,
+  currentEpisode: series.currentEpisode,
+  totalEpisodes: series.totalEpisodes,
+  category: series.category,
+  popularity: series.popularity,
+  playCount: series.playCount,
+  likeCount: series.likeCount,
+  width: series.width,
+  height: series.height,
+  bookId: series.bookId,
+  vid: series.vid,
+  intro: series.intro,
+  cover: series.cover,
+  hasPreview: Boolean(series.playUrl)
+})
 
 export class Hongguo extends Base {
   /** 本次解析的内容形态，供统计埋点读取 */
@@ -116,12 +112,14 @@ export class Hongguo extends Base {
 
     this.workType = 'video'
 
-    const infoText = buildHongguoText(series)
+    const infoData = buildHongguoInfoData(series)
     let producedOutput = false
 
     const sendInfo = async (signal: AbortSignal): Promise<void> => {
-      if (signal.aborted || !infoText) return
-      const replyResult = await this.e!.reply!(infoText)
+      if (signal.aborted) return
+      const img = await Render('hongguo/info', infoData)
+      if (!img || signal.aborted) return
+      const replyResult = await this.e!.reply!(img)
       if (!signal.aborted && wasMessageSent(replyResult)) producedOutput = true
     }
 

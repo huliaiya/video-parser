@@ -22,6 +22,7 @@ describe('default configuration files', () => {
       'bilibili.yaml',
       'cookies.yaml',
       'douyin.yaml',
+      'facebook.yaml',
       'hongguo.yaml',
       'huisen.yaml',
       'kuaishou.yaml',
@@ -45,6 +46,7 @@ describe('default configuration files', () => {
     expect(parsed.app?.videotool).toBeTypeOf('boolean')
     expect(parsed.bilibili?.bilibilitool).toBeTypeOf('boolean')
     expect(parsed.douyin?.douyintool).toBeTypeOf('boolean')
+    expect(parsed.facebook?.switch).toBeTypeOf('boolean')
     expect(parsed.hongguo?.switch).toBeTypeOf('boolean')
     expect(parsed.huisen?.switch).toBeTypeOf('boolean')
     expect(parsed.kuaishou?.kuaishoutool).toBeTypeOf('boolean')

@@ -17,8 +17,8 @@
     "resources",
     "config/default_config"
   ],
-  "repository": "https://github.com/ikenxuan/kkkkkk-10086.git",
-  "author": "ikenxuan",
+  "repository": "https://github.com/huliaiya/video-parser.git",
+  "author": "huliaiya",
   "license": "GPL-3.0-only",
   "engines": {
     "node": ">=24.0.0",

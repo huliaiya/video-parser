@@ -33,6 +33,7 @@ const getHuisenIDMock = vi.hoisted(() => vi.fn())
 const huisenActionMock = vi.hoisted(() => vi.fn())
 const getHongguoShareMock = vi.hoisted(() => vi.fn())
 const hongguoActionMock = vi.hoisted(() => vi.fn())
+const facebookActionMock = vi.hoisted(() => vi.fn())
 const recordParseMock = vi.hoisted(() => vi.fn())
 const recordMediaMetricsMock = vi.hoisted(() => vi.fn())
 const reactionStates = vi.hoisted(() => new Map<string, string[]>())
@@ -47,7 +48,7 @@ const fetchMusicInfoMock = vi.hoisted(() => vi.fn())
 const uploadRecordMock = vi.hoisted(() => vi.fn())
 
 /**
- * 四个平台解析器实例暴露给统计埋点的 `workType`。
+ * 各平台解析器实例暴露给统计埋点的 `workType`。
  *
  * 下面的工厂只在模块被首次替身化时求值一次，直接把值写进返回对象的话用例里再也改不动它，
  * 所以统一走 getter 从这个容器实时读。
@@ -56,7 +57,10 @@ const workTypeRefs = vi.hoisted(() => ({
   douyin: undefined as ParseWorkType | undefined,
   bilibili: undefined as ParseWorkType | undefined,
   kuaishou: undefined as ParseWorkType | undefined,
-  xiaohongshu: undefined as ParseWorkType | undefined
+  xiaohongshu: undefined as ParseWorkType | undefined,
+  huisen: undefined as ParseWorkType | undefined,
+  hongguo: undefined as ParseWorkType | undefined,
+  facebook: undefined as ParseWorkType | undefined
 }))
 
 const config = vi.hoisted(() => ({
@@ -65,6 +69,9 @@ const config = vi.hoisted(() => ({
   bilibili: { switch: true, bilibilitool: true },
   kuaishou: { switch: true, kuaishoutool: true },
   xiaohongshu: { switch: true },
+  huisen: { switch: true },
+  hongguo: { switch: true },
+  facebook: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -168,16 +175,23 @@ vi.mock('../../src/module/platform/xiaohongshu/index', () => ({
 
 vi.mock('../../src/module/platform/huisen/index', () => ({
   HuiSen: vi.fn(function () {
-    return { parse: huisenActionMock, get workType () { return undefined } }
+    return { parse: huisenActionMock, get workType () { return workTypeRefs.huisen } }
   }),
   GetHuiSenID: getHuisenIDMock
 }))
 
 vi.mock('../../src/module/platform/hongguo/index', () => ({
   Hongguo: vi.fn(function () {
-    return { parse: hongguoActionMock, get workType () { return undefined } }
+    return { parse: hongguoActionMock, get workType () { return workTypeRefs.hongguo } }
   }),
   GetHongguoShare: getHongguoShareMock
+}))
+
+vi.mock('../../src/module/platform/facebook/index', () => ({
+  Facebook: vi.fn(function () {
+    return { parse: facebookActionMock, get workType () { return workTypeRefs.facebook } }
+  }),
+  GetFacebookLink: (url: string) => ({ outcome: 'succeeded', value: { url } })
 }))
 
 Object.assign(globalThis, { plugin: PluginContextDouble as unknown as typeof plugin })
@@ -199,7 +213,8 @@ const parserConstructors = {
   kuaishou: (await import('../../src/module/platform/kuaishou/index')).KuaiShou,
   xiaohongshu: (await import('../../src/module/platform/xiaohongshu/index')).Xiaohongshu,
   huisen: (await import('../../src/module/platform/huisen/index')).HuiSen,
-  hongguo: (await import('../../src/module/platform/hongguo/index')).Hongguo
+  hongguo: (await import('../../src/module/platform/hongguo/index')).Hongguo,
+  facebook: (await import('../../src/module/platform/facebook/index')).Facebook
 }
 
 const createEvent = (userId: string, groupId = 'group-1') => ({
@@ -273,6 +288,19 @@ beforeEach(() => {
   workTypeRefs.bilibili = undefined
   workTypeRefs.kuaishou = undefined
   workTypeRefs.xiaohongshu = undefined
+  workTypeRefs.huisen = undefined
+  workTypeRefs.hongguo = undefined
+  workTypeRefs.facebook = undefined
+  getHuisenIDMock.mockReset()
+  huisenActionMock.mockReset()
+  getHuisenIDMock.mockResolvedValue(parseSucceeded({ itemId: 'hs-1' }))
+  huisenActionMock.mockResolvedValue(parseSucceeded())
+  getHongguoShareMock.mockReset()
+  hongguoActionMock.mockReset()
+  getHongguoShareMock.mockResolvedValue(parseSucceeded({ finalUrl: 'https://novelquickapp.com/s/hg-1', pageData: {} }))
+  hongguoActionMock.mockResolvedValue(parseSucceeded())
+  facebookActionMock.mockReset()
+  facebookActionMock.mockResolvedValue(parseSucceeded())
   recordLiveRoomMock.mockReset()
   recordLiveRoomMock.mockResolvedValue(true)
   resolveCardTitleMock.mockReset()
@@ -1525,6 +1553,9 @@ describe('vpTools 解析统计埋点', () => {
   const DOUYIN_HOME_LINK = 'https://www.douyin.com/user/aaa'
   const BILIBILI_LINK = 'https://www.bilibili.com/video/BV1234567890'
   const XIAOHONGSHU_LINK = 'https://www.xiaohongshu.com/explore/abc123'
+  const HUISEN_LINK = 'https://s.viviv.com/huisen123'
+  const HONGGUO_LINK = 'https://novelquickapp.com/s/hongguo123'
+  const FACEBOOK_LINK = 'https://www.facebook.com/watch/?v=123456789'
   const RAW_PLAY_LINK = 'https://aweme.snssdk.com/aweme/v1/play/?video_id=raw-1'
 
   // 冻住的假时钟上 `Date.now() - startedAt` 恒为 0，startedAt 挪到 parse 之后也照样是 0；
@@ -1612,6 +1643,72 @@ describe('vpTools 解析统计埋点', () => {
     expect(recordParseMock).toHaveBeenCalledWith(
       'group-1', 'user-xhs', 'xiaohongshu', { workType: 'gallery', durationMs: 444 }
     )
+  })
+
+  it('回森解析记一次', async () => {
+    workTypeRefs.huisen = 'video'
+    huisenActionMock.mockImplementation(parseAfter(666))
+    const event = { ...createEvent('user-huisen'), msg: HUISEN_LINK }
+
+    await new ToolsApp()._huisen(event)
+
+    expect(recordParseMock).toHaveBeenCalledTimes(1)
+    expect(recordParseMock).toHaveBeenCalledWith(
+      'group-1', 'user-huisen', 'huisen', { workType: 'video', durationMs: 666 }
+    )
+  })
+
+  it('红果解析记一次', async () => {
+    workTypeRefs.hongguo = 'video'
+    hongguoActionMock.mockImplementation(parseAfter(777))
+    const event = { ...createEvent('user-hongguo'), msg: HONGGUO_LINK }
+
+    await new ToolsApp()._hongguo(event)
+
+    expect(recordParseMock).toHaveBeenCalledTimes(1)
+    expect(recordParseMock).toHaveBeenCalledWith(
+      'group-1', 'user-hongguo', 'hongguo', { workType: 'video', durationMs: 777 }
+    )
+  })
+
+  it('Facebook 解析记一次', async () => {
+    workTypeRefs.facebook = 'video'
+    facebookActionMock.mockImplementation(parseAfter(888))
+    const event = { ...createEvent('user-facebook'), msg: FACEBOOK_LINK }
+
+    await new ToolsApp()._facebook(event)
+
+    expect(recordParseMock).toHaveBeenCalledTimes(1)
+    expect(recordParseMock).toHaveBeenCalledWith(
+      'group-1', 'user-facebook', 'facebook', { workType: 'video', durationMs: 888 }
+    )
+  })
+
+  it('回森没解析出内容不记统计', async () => {
+    huisenActionMock.mockResolvedValue({ outcome: 'unresolved', reason: '回森作品取不到视频直链' })
+    const event = { ...createEvent('user-huisen'), msg: HUISEN_LINK }
+
+    await new ToolsApp()._huisen(event)
+
+    expect(recordParseMock).not.toHaveBeenCalled()
+  })
+
+  it('红果没解析出内容不记统计', async () => {
+    hongguoActionMock.mockResolvedValue({ outcome: 'unresolved', reason: '红果短剧没有产生可发送内容' })
+    const event = { ...createEvent('user-hongguo'), msg: HONGGUO_LINK }
+
+    await new ToolsApp()._hongguo(event)
+
+    expect(recordParseMock).not.toHaveBeenCalled()
+  })
+
+  it('Facebook 没解析出内容不记统计', async () => {
+    facebookActionMock.mockResolvedValue({ outcome: 'unresolved', reason: 'Facebook 视频没有产生可发送内容' })
+    const event = { ...createEvent('user-facebook'), msg: FACEBOOK_LINK }
+
+    await new ToolsApp()._facebook(event)
+
+    expect(recordParseMock).not.toHaveBeenCalled()
   })
 
   it('主页待选集分支也记一次：卡片已经发出去了，不能等用户选完才算解析', async () => {

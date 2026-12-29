@@ -27,7 +27,10 @@ export const resolveTriggerAvatarUrl = (event?: AvatarTriggerEvent): string | un
   // `?? ''` 是为了别把字面量 "undefined" 交给正则
   qqUserAvatarUrl(String(event?.user_id ?? event?.sender?.user_id ?? ''))
 
-/** 宿主 `pick*()` 返回对象上的头像方法。不是每个适配器都挂：Satori 与 QQBot 的群对象都没有 */
+/**
+ * 宿主 `pick*()` 返回对象上的头像方法。不是每个适配器都挂：Satori 的群对象没有，
+ * QQBot 的群对象虽然挂了，但返回的是占位地址（见 `HOST_AVATAR_PLACEHOLDERS`）。
+ */
 interface HostAvatarSource {
   /** 返回值形状各适配器不一，收窄交给 `hostAvatarUrl` */
   getAvatarUrl: () => unknown
@@ -35,6 +38,17 @@ interface HostAvatarSource {
 
 const hasAvatarUrl = (target: unknown): target is HostAvatarSource =>
   isRecord(target) && typeof target.getAvatarUrl === 'function'
+
+/**
+ * 宿主返回的占位头像地址。
+ *
+ * QQBot 适配器（官方机器人）的群对象 `getAvatarUrl()` 固定返回 `nk=1` 的占位图，
+ * 所有群拿到的是同一张默认图标，不是真群头像。这种地址按「宿主给不出」处理，
+ * 交给调用方回落到按群号生成的占位图。
+ */
+const HOST_AVATAR_PLACEHOLDERS: ReadonlySet<string> = new Set([
+  'https://q.qlogo.cn/g?b=qq&nk=1&s=100'
+])
 
 /**
  * 问宿主要一张头像地址。
@@ -51,7 +65,7 @@ const hostAvatarUrl = (pick: () => unknown): string | undefined => {
     const target = pick()
     if (!hasAvatarUrl(target)) return undefined
     const url = target.getAvatarUrl()
-    return typeof url === 'string' && url ? url : undefined
+    return typeof url === 'string' && url && !HOST_AVATAR_PLACEHOLDERS.has(url) ? url : undefined
   } catch {
     return undefined
   }

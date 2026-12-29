@@ -22,7 +22,8 @@ export type ResolvedProxy = false | {
   host: string
   port: number
   protocol: string
-  auth: ProxyAuth
+  /** 没有用户名密码时不带这个字段：axios 看到空的鉴权对象会当字符串编码，直接抛 TypeError */
+  auth?: ProxyAuth
 }
 
 export interface RequestConfig {

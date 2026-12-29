@@ -1,9 +1,9 @@
-import { BILIBILI_HOST_SUFFIXES, DOUYIN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES } from './link-hosts'
+import { BILIBILI_HOST_SUFFIXES, DOUYIN_HOST_SUFFIXES, FACEBOOK_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES } from './link-hosts'
 import Config from '@/module/utils/config/Config'
 import { getConfigValue, isVideoToolEnabled } from '@/module/utils/config/app-config'
 import type { MessageContent, MessageElement } from '@/types/message'
 
-export type SupportedPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo'
+export type SupportedPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook'
 
 export interface SupportedLink {
   platform: SupportedPlatform
@@ -65,6 +65,11 @@ export const SUPPORTED_PLATFORM_REGISTRY: readonly SupportedPlatformRegistration
     platform: 'hongguo',
     hosts: HONGGUO_HOST_SUFFIXES,
     isEnabled: () => isEnabled(Config.hongguo?.switch)
+  },
+  {
+    platform: 'facebook',
+    hosts: FACEBOOK_HOST_SUFFIXES,
+    isEnabled: () => isEnabled(Config.facebook?.switch)
   }
 ]
 

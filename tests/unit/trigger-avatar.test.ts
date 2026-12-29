@@ -116,10 +116,11 @@ describe('hostGroupAvatarUrl', () => {
   })
 
   it.each([
-    ['适配器没挂这个方法（Satori / QQBot 的群对象）', {}],
+    ['适配器没挂这个方法（Satori 的群对象）', {}],
     ['返回空串或 undefined（GSUIDCore 的 i.avatar 没填）', { getAvatarUrl: () => undefined }],
     ['返回 Promise（ComWeChat 要发 RPC）', { getAvatarUrl: async () => 'https://await了才有/group.png' }],
-    ['方法本身抛了', { getAvatarUrl: () => { throw new Error('适配器炸了') } }]
+    ['方法本身抛了', { getAvatarUrl: () => { throw new Error('适配器炸了') } }],
+    ['QQBot 群对象固定返回的 nk=1 占位图', { getAvatarUrl: () => 'https://q.qlogo.cn/g?b=qq&nk=1&s=100' }]
   ])('%s：返回 undefined 交给调用方回落', (_name, group) => {
     stubBot({ 10086: group })
 

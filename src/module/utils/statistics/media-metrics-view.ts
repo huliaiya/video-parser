@@ -3,7 +3,7 @@
  * 没有数据时返回 undefined 让模板整块不渲染，全 0 的「媒体总时长 0 秒」会让新装用户以为功能坏了。
  */
 
-import type { MediaMetricsSummary } from '@/types/database'
+import type { MediaMetricsSummary, StatisticsPlatform } from '@/types/database'
 
 /**
  * 契约 `GroupStatisticsData['mediaMetrics']` / `GlobalStatisticsData['mediaMetrics']`，原定义在 `ktr/template/types/media-metrics.ts`。
@@ -22,7 +22,7 @@ export interface MediaMetricsView {
   totalBytes: number
   averageProcessingMs?: number
   successRate?: number
-  platforms: Record<'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu', {
+  platforms: Record<StatisticsPlatform, {
     mediaCount: number
     totalDurationMs: number
     durationSamples: number
@@ -56,7 +56,10 @@ export const buildMediaMetricsView = (summary: MediaMetricsSummary): MediaMetric
       douyin: { ...summary.platforms.douyin },
       bilibili: { ...summary.platforms.bilibili },
       kuaishou: { ...summary.platforms.kuaishou },
-      xiaohongshu: { ...summary.platforms.xiaohongshu }
+      xiaohongshu: { ...summary.platforms.xiaohongshu },
+      huisen: { ...summary.platforms.huisen },
+      hongguo: { ...summary.platforms.hongguo },
+      facebook: { ...summary.platforms.facebook }
     }
   }
 }

@@ -252,6 +252,16 @@ export const RuntimeReport: React.FC<PosterProps<RuntimeReportData>> = React.mem
 
   return (
     <DefaultLayout ctx={props.ctx} className="relative min-h-455 overflow-hidden" style={{ backgroundColor: palette.background }}>
+      {/* 随机背景图：通过 t.alcy.cc 接口每次渲染取一张，压色罩与主题色叠加保证文字可读 */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="https://t.alcy.cc/mp"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          referrerPolicy="no-referrer"
+        />
+        <div className="absolute inset-0" style={{ backgroundColor: palette.background, opacity: 0.55 }} />
+      </div>
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div
           className="absolute -left-130 -top-120 h-337.5 w-375 rounded-full blur-[230px]"

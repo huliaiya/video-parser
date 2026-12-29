@@ -14,7 +14,8 @@ import type {
   ParseWorkType,
   ParseWorkTypeStatsRow,
   StatisticsPlatform,
-  SumResult
+  SumResult,
+  TableColumnInfo
 } from '@/types/database'
 import type { MediaRecord } from '@/module/utils/statistics/media-metrics'
 import { vpLogger } from '@/module/utils/primitives/logger'
@@ -22,7 +23,7 @@ import { resolveMetricBucket } from './metric-buckets'
 import type { ParseMetric, ParseMetricBucketRow } from './metric-buckets'
 import { SqliteDBBase } from './sqlite-base'
 
-const PLATFORMS: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu']
+const PLATFORMS: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook']
 
 /**
  * ParseStatistics 表里给私聊解析占位的 groupId。
@@ -77,6 +78,9 @@ export class StatisticsDBBase extends SqliteDBBase {
         bilibili INTEGER DEFAULT 0,
         kuaishou INTEGER DEFAULT 0,
         xiaohongshu INTEGER DEFAULT 0,
+        huisen INTEGER DEFAULT 0,
+        hongguo INTEGER DEFAULT 0,
+        facebook INTEGER DEFAULT 0,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP
       )`,
       `CREATE TABLE IF NOT EXISTS GlobalStatistics (
@@ -169,6 +173,23 @@ export class StatisticsDBBase extends SqliteDBBase {
 
     for (const query of queries) {
       await this.runQuery(query)
+    }
+    await this.migrateParseHistoryPlatformColumns()
+  }
+
+  /**
+   * 给旧库的 ParseHistory 表补上后加的平台列。
+   *
+   * `CREATE TABLE IF NOT EXISTS` 不会改动已存在的表，老库升级后缺 huisen / hongguo / facebook 列，
+   * 后续的读写会直接报 no such column。这些都是带默认值的计数列，检查后逐个 ADD COLUMN 即可。
+   */
+  async migrateParseHistoryPlatformColumns (): Promise<void> {
+    const columns = await this.allQuery<TableColumnInfo>('PRAGMA table_info(ParseHistory)')
+    const existing = new Set(columns.map(column => column.name))
+    for (const platform of ['huisen', 'hongguo', 'facebook'] as const) {
+      if (existing.has(platform)) continue
+      vpLogger.mark(`[StatisticsDB] 迁移 ParseHistory 表，增加 ${platform} 字段`)
+      await this.runQuery(`ALTER TABLE ParseHistory ADD COLUMN ${platform} INTEGER DEFAULT 0`)
     }
   }
 
@@ -299,13 +320,16 @@ export class StatisticsDBBase extends SqliteDBBase {
     }
 
     await this.runQuery(
-      'INSERT INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, createdAt) VALUES (?, 1, ?, ?, ?, ?, ?)',
+      'INSERT INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, createdAt) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         date,
         platform === 'douyin' ? 1 : 0,
         platform === 'bilibili' ? 1 : 0,
         platform === 'kuaishou' ? 1 : 0,
         platform === 'xiaohongshu' ? 1 : 0,
+        platform === 'huisen' ? 1 : 0,
+        platform === 'hongguo' ? 1 : 0,
+        platform === 'facebook' ? 1 : 0,
         new Date().toISOString()
       ]
     )
@@ -321,7 +345,7 @@ export class StatisticsDBBase extends SqliteDBBase {
       const date = stat.createdAt.split('T')[0] ?? stat.createdAt
       let platforms = dateMap.get(date)
       if (!platforms) {
-        platforms = { douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0 }
+        platforms = { douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 }
         dateMap.set(date, platforms)
       }
       platforms[stat.platform] += stat.parseCount
@@ -330,8 +354,19 @@ export class StatisticsDBBase extends SqliteDBBase {
     for (const [date, platforms] of dateMap.entries()) {
       const totalParses = PLATFORMS.reduce((sum, platform) => sum + platforms[platform], 0)
       await this.runQuery(
-        'INSERT OR IGNORE INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [date, totalParses, platforms.douyin, platforms.bilibili, platforms.kuaishou, platforms.xiaohongshu, new Date().toISOString()]
+        'INSERT OR IGNORE INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          date,
+          totalParses,
+          platforms.douyin,
+          platforms.bilibili,
+          platforms.kuaishou,
+          platforms.xiaohongshu,
+          platforms.huisen,
+          platforms.hongguo,
+          platforms.facebook,
+          new Date().toISOString()
+        ]
       )
     }
   }
@@ -348,7 +383,7 @@ export class StatisticsDBBase extends SqliteDBBase {
    * - `LIMIT` 在 SQLite 里生效，跨进程边界只回 `limit` 行；应用层聚合要先把这个群
    *   的全部行读进 JS 堆，再建 Map、再排序，行数随群活跃度无上限增长。
    *
-   * 四个平台的分布用 `SUM(CASE WHEN ...)` 一次查完，不再为每个用户补查一次。
+   * 各平台的分布用 `SUM(CASE WHEN ...)` 一次查完，不再为每个用户补查一次。
    *
    * `ORDER BY` 补了 `userId ASC` 作次级键：次数打平时 SQLite 不保证行序，
    * 少了它同样的数据每次渲染可能排出不同的名次。
@@ -364,7 +399,10 @@ export class StatisticsDBBase extends SqliteDBBase {
          SUM(CASE WHEN platform = 'douyin' THEN parseCount ELSE 0 END) AS douyin,
          SUM(CASE WHEN platform = 'bilibili' THEN parseCount ELSE 0 END) AS bilibili,
          SUM(CASE WHEN platform = 'kuaishou' THEN parseCount ELSE 0 END) AS kuaishou,
-         SUM(CASE WHEN platform = 'xiaohongshu' THEN parseCount ELSE 0 END) AS xiaohongshu
+         SUM(CASE WHEN platform = 'xiaohongshu' THEN parseCount ELSE 0 END) AS xiaohongshu,
+         SUM(CASE WHEN platform = 'huisen' THEN parseCount ELSE 0 END) AS huisen,
+         SUM(CASE WHEN platform = 'hongguo' THEN parseCount ELSE 0 END) AS hongguo,
+         SUM(CASE WHEN platform = 'facebook' THEN parseCount ELSE 0 END) AS facebook
        FROM ParseStatistics
        WHERE groupId = ?
        GROUP BY userId
@@ -398,7 +436,10 @@ export class StatisticsDBBase extends SqliteDBBase {
          SUM(CASE WHEN platform = 'douyin' THEN parseCount ELSE 0 END) AS douyin,
          SUM(CASE WHEN platform = 'bilibili' THEN parseCount ELSE 0 END) AS bilibili,
          SUM(CASE WHEN platform = 'kuaishou' THEN parseCount ELSE 0 END) AS kuaishou,
-         SUM(CASE WHEN platform = 'xiaohongshu' THEN parseCount ELSE 0 END) AS xiaohongshu
+         SUM(CASE WHEN platform = 'xiaohongshu' THEN parseCount ELSE 0 END) AS xiaohongshu,
+         SUM(CASE WHEN platform = 'huisen' THEN parseCount ELSE 0 END) AS huisen,
+         SUM(CASE WHEN platform = 'hongguo' THEN parseCount ELSE 0 END) AS hongguo,
+         SUM(CASE WHEN platform = 'facebook' THEN parseCount ELSE 0 END) AS facebook
        FROM GroupParseHistory
        WHERE groupId != ?
          AND date >= date('now', '-29 days') AND date <= date('now')
@@ -568,7 +609,10 @@ export class StatisticsDBBase extends SqliteDBBase {
         douyin: await this.getPlatformTotalParses('douyin'),
         bilibili: await this.getPlatformTotalParses('bilibili'),
         kuaishou: await this.getPlatformTotalParses('kuaishou'),
-        xiaohongshu: await this.getPlatformTotalParses('xiaohongshu')
+        xiaohongshu: await this.getPlatformTotalParses('xiaohongshu'),
+        huisen: await this.getPlatformTotalParses('huisen'),
+        hongguo: await this.getPlatformTotalParses('hongguo'),
+        facebook: await this.getPlatformTotalParses('facebook')
       }
     }
   }
@@ -715,7 +759,10 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
     douyin: emptyPlatformSummary(),
     bilibili: emptyPlatformSummary(),
     kuaishou: emptyPlatformSummary(),
-    xiaohongshu: emptyPlatformSummary()
+    xiaohongshu: emptyPlatformSummary(),
+    huisen: emptyPlatformSummary(),
+    hongguo: emptyPlatformSummary(),
+    facebook: emptyPlatformSummary()
   } satisfies Record<StatisticsPlatform, MediaMetricsPlatformSummary>
 
   let mediaCount = 0

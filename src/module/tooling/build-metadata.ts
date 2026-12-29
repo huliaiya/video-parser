@@ -67,7 +67,7 @@ export const generateBuildMetadata = (): BuildMetadata => {
     buildTimestamp: Date.now(),
     name: text(packageJson.name) || 'video-parser',
     description: text(packageJson.description),
-    homepage: text(packageJson.homepage) || 'https://github.com/ikenxuan/kkkkkk-10086',
+    homepage: text(packageJson.homepage) || 'https://github.com/huliaiya/video-parser',
     commitHash,
     shortCommitHash,
     branch: readBuildBranch()

@@ -22,7 +22,7 @@ const PLATFORM_ROOT_IMPORT_MESSAGE = '平台根目录只有 index.ts 可以导�
  * 那边有加载期自检（名单与磁盘上真有 index.ts 的平台目录逐条比对），这份副本运行时没有，
  * 漏改只会表现为 oxlint 侧少拦一个平台，由 migration-tooling 契约逐条比对两份名单抓出来。
  */
-const PLATFORMS_WITH_BARREL = ['bilibili', 'douyin', 'hongguo', 'huisen', 'kuaishou', 'xiaohongshu']
+const PLATFORMS_WITH_BARREL = ['bilibili', 'douyin', 'facebook', 'hongguo', 'huisen', 'kuaishou', 'xiaohongshu']
 
 // 不用 `[^/]+` 通配：platform 根目录下还有 supported-links.ts 这类单段路径的普通模块。
 const PLATFORM_BARREL_PATTERN = `^@/module/platform/(${PLATFORMS_WITH_BARREL.join('|')})(/index)?$`

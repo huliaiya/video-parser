@@ -115,11 +115,29 @@ export const PLATFORM_META: Record<StatisticsPlatform, PlatformMeta> = {
     nameEn: 'XiaoHongShu',
     logo: { light: '/image/xiaohongshu/logo.png', dark: '/image/xiaohongshu/logo.png' },
     color: { light: '#ff2442', dark: '#ff2442' }
+  },
+  huisen: {
+    name: '回森',
+    nameEn: 'Huishen',
+    logo: { light: '/image/huisen/logo.svg', dark: '/image/huisen/logo.svg' },
+    color: { light: '#0d9488', dark: '#2dd4bf' }
+  },
+  hongguo: {
+    name: '红果短剧',
+    nameEn: 'Hongguo',
+    logo: { light: '/image/hongguo/logo.svg', dark: '/image/hongguo/logo.svg' },
+    color: { light: '#e11d48', dark: '#fb7185' }
+  },
+  facebook: {
+    name: 'Facebook',
+    nameEn: 'Facebook',
+    logo: { light: '/image/facebook/logo.svg', dark: '/image/facebook/logo.svg' },
+    color: { light: '#1877f2', dark: '#5b9bf8' }
   }
 }
 
 /** 平台展示顺序，多张图统一用它，避免各图排序不一致 */
-export const PLATFORM_ORDER: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu']
+export const PLATFORM_ORDER: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook']
 
 /** 取平台品牌色 */
 export const platformColor = (platform: StatisticsPlatform, dark: boolean): string => PLATFORM_META[platform].color[dark ? 'dark' : 'light']

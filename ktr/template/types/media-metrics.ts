@@ -42,8 +42,8 @@ export interface MediaMetricsView {
   platforms: Record<MediaMetricsPlatform, MediaMetricsPlatformView>
 }
 
-/** 四个平台，和 StatisticsPlatform 保持一致 */
-export type MediaMetricsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu'
+/** 和 StatisticsPlatform 保持一致 */
+export type MediaMetricsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook'
 
 /** 单个平台的媒体度量 */
 export interface MediaMetricsPlatformView {

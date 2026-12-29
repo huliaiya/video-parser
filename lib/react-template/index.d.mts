@@ -26,6 +26,7 @@ interface TemplateRegistry {
   'douyin/user_profile': typeof import('../../ktr/template/douyin/user_profile/index').default
   'douyin/userlist': typeof import('../../ktr/template/douyin/userlist/index').default
   'douyin/video-work': typeof import('../../ktr/template/douyin/video-work/index').default
+  'hongguo/info': typeof import('../../ktr/template/hongguo/info/index').default
   'huisen/comment': typeof import('../../ktr/template/huisen/comment/index').default
   'kuaishou/comment': typeof import('../../ktr/template/kuaishou/comment/index').default
   'kuaishou/qrcodeImg': typeof import('../../ktr/template/kuaishou/qrcodeImg/index').default

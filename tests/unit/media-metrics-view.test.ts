@@ -29,7 +29,10 @@ const summary = (overrides: Partial<MediaMetricsSummary> = {}): MediaMetricsSumm
     douyin: platform(),
     bilibili: platform(),
     kuaishou: platform(),
-    xiaohongshu: platform()
+    xiaohongshu: platform(),
+    huisen: platform(),
+    hongguo: platform(),
+    facebook: platform()
   },
   ...overrides
 })
@@ -63,7 +66,7 @@ describe('buildMediaMetricsView', () => {
     expect(view?.averageProcessingMs).toBeUndefined()
   })
 
-  it('逐字段搬运，四个平台各自独立拷贝', () => {
+  it('逐字段搬运，各平台各自独立拷贝', () => {
     const source = summary({
       mediaCount: 5,
       videoCount: 4,
@@ -83,7 +86,10 @@ describe('buildMediaMetricsView', () => {
         douyin: platform({ mediaCount: 4, totalDurationMs: 80_000, durationSamples: 4, averageDurationMs: 20_000, maxDurationMs: 40_000, totalBytes: 2_048 }),
         bilibili: platform({ mediaCount: 1, totalDurationMs: 10_000, durationSamples: 1, averageDurationMs: 10_000, maxDurationMs: 10_000 }),
         kuaishou: platform(),
-        xiaohongshu: platform()
+        xiaohongshu: platform(),
+        huisen: platform(),
+        hongguo: platform(),
+        facebook: platform()
       }
     })
 

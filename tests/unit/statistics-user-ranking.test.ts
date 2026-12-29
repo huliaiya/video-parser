@@ -3,10 +3,11 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { buildGroupUserRanking } from '../../src/module/utils/statistics/user-ranking'
+import type { StatisticsPlatform } from '../../src/types/database'
 import type { MessageEvent } from '../../src/types/message'
 
 /** 造一行成员补全输入，不依赖聚合层的返回值 */
-const row = (userId: string, count = 1, segments: Array<{ platform: 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu'; count: number }> = [{ platform: 'douyin', count }]) => ({
+const row = (userId: string, count = 1, segments: Array<{ platform: StatisticsPlatform; count: number }> = [{ platform: 'douyin', count }]) => ({
   key: userId,
   count,
   segments

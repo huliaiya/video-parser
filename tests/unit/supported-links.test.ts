@@ -7,7 +7,8 @@ const config = vi.hoisted(() => ({
   kuaishou: { switch: true as boolean | undefined },
   xiaohongshu: { switch: true as boolean | undefined },
   huisen: { switch: true as boolean | undefined },
-  hongguo: { switch: true as boolean | undefined }
+  hongguo: { switch: true as boolean | undefined },
+  facebook: { switch: true as boolean | undefined }
 }))
 
 vi.mock('../../src/module/utils/config/Config', () => ({ default: config }))
@@ -24,6 +25,7 @@ import {
 import {
   BILIBILI_HOST_SUFFIXES,
   DOUYIN_HOST_SUFFIXES,
+  FACEBOOK_HOST_SUFFIXES,
   HONGGUO_HOST_SUFFIXES,
   HUISEN_HOST_SUFFIXES,
   KUAISHOU_HOST_SUFFIXES,
@@ -36,7 +38,8 @@ const allPlatforms = new Set<SupportedPlatform>([
   'kuaishou',
   'xiaohongshu',
   'huisen',
-  'hongguo'
+  'hongguo',
+  'facebook'
 ])
 
 describe('supported links', () => {
@@ -48,6 +51,7 @@ describe('supported links', () => {
     config.xiaohongshu.switch = true
     config.huisen.switch = true
     config.hongguo.switch = true
+    config.facebook.switch = true
   })
 
   it.each([
@@ -65,7 +69,11 @@ describe('supported links', () => {
     ['huisen', 'https://s.viviv.com/AbC123'],
     ['huisen', 'https://h5.getkwai.com/html/mulight-web/share/video/index.html?itemId=930608960970054329'],
     ['hongguo', 'https://novelquickapp.com/s/OjHRXDcynes/'],
-    ['hongguo', 'https://novelquickapp.com/hongguo/ug/pages/video-animation-share?video_id=7674447801782127678&vid=7674449810614668312']
+    ['hongguo', 'https://novelquickapp.com/hongguo/ug/pages/video-animation-share?video_id=7674447801782127678&vid=7674449810614668312'],
+    ['facebook', 'https://www.facebook.com/share/v/1T2uXYPkLv/'],
+    ['facebook', 'https://www.facebook.com/reel/1139750258421213/'],
+    ['facebook', 'https://fb.watch/abc123/'],
+    ['facebook', 'https://www.facebook.com/watch?v=1139750258421213']
   ] as const)('classifies %s target %s', (platform, link) => {
     expect(classifySupportedLink(link, allPlatforms)).toBe(platform)
   })
@@ -189,16 +197,18 @@ describe('supported links', () => {
       'kuaishou',
       'xiaohongshu',
       'huisen',
-      'hongguo'
+      'hongguo',
+      'facebook'
     ])
-    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES]
+    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, FACEBOOK_HOST_SUFFIXES]
     expect(hostSources).toStrictEqual([
       ['douyin.com', 'iesdouyin.com', 'webcast.amemv.com', 'aweme.snssdk.com'],
       ['bilibili.com', 'b23.tv', 'bili2233.cn'],
       ['kuaishou.com'],
       ['xiaohongshu.com', 'xhslink.com', 'xhslink.cn'],
       ['viviv.com', 'getkwai.com'],
-      ['novelquickapp.com']
+      ['novelquickapp.com'],
+      ['facebook.com', 'fb.watch', 'fb.com']
     ])
     SUPPORTED_PLATFORM_REGISTRY.forEach((item, index) => {
       expect(item.hosts, item.platform).toBe(hostSources[index])

@@ -13,3 +13,6 @@ export const HUISEN_HOST_SUFFIXES: readonly string[] = ['viviv.com', 'getkwai.co
 
 /** 红果短剧入口与注册表共用，避免入口为取 hosts 引入 Config。 */
 export const HONGGUO_HOST_SUFFIXES: readonly string[] = ['novelquickapp.com']
+
+/** Facebook 入口与注册表共用，避免入口为取 hosts 引入 Config。 */
+export const FACEBOOK_HOST_SUFFIXES: readonly string[] = ['facebook.com', 'fb.watch', 'fb.com']

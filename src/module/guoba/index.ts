@@ -66,6 +66,7 @@ const schemas: GuobaSchema[] = [
   sections.douyin,
   sections.huisen,
   sections.hongguo,
+  sections.facebook,
   sections.bilibili,
   sections.kuaishou,
   sections.xiaohongshu,
@@ -81,9 +82,9 @@ export function supportGuoba (): GuobaSupport {
     pluginInfo: {
       name: 'video-parser',
       title: 'video-parser',
-      author: '@ikenxuan',
-      authorLink: 'https://github.com/ikenxuan',
-      link: 'https://github.com/ikenxuan/kkkkkk-10086',
+      author: '@huliaiya',
+      authorLink: 'https://github.com/huliaiya',
+      link: 'https://github.com/huliaiya/video-parser',
       isV3: true,
       isV2: false,
       description: '视频解析与推送配置已迁移到锅巴面板',
@@ -104,6 +105,7 @@ export function supportGuoba (): GuobaSupport {
           xiaohongshu: Config.xiaohongshu,
           huisen: Config.huisen,
           hongguo: Config.hongguo,
+          facebook: Config.facebook,
           upload: Config.upload,
           request: Config.request
         }
