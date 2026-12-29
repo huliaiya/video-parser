@@ -306,6 +306,7 @@ export const attemptDownloadStream = async (
       decompress: false,
       maxContentLength: Infinity,
       maxBodyLength: Infinity,
+      proxy,
       headers: {
         'User-Agent': userAgent,
         Accept: '*/*',

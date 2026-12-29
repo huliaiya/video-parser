@@ -5,7 +5,7 @@ import https from 'node:https'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
-import { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import { AxiosError, type AxiosInstance, type AxiosProxyConfig, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ExternalDownloadOptions } from '../../src/module/utils/Network/ExternalDownloader'
 
@@ -168,8 +168,8 @@ type Reply =
 
 interface FakeServer {
   axiosInstance: AxiosInstance
-  /** 每次 axios 调用的地址与请求头，按发生顺序 */
-  requests: { url: string, headers: Record<string, unknown> }[]
+  /** 每次 axios 调用的地址、请求头与代理，按发生顺序 */
+  requests: { url: string, headers: Record<string, unknown>, proxy?: unknown }[]
   /** 已经发出去的手动流，按发生顺序 */
   streams: ManualStream[]
   waitForStream: (count: number) => Promise<void>
@@ -185,7 +185,7 @@ const createServer = (replies: readonly Reply[] | ((config: AxiosRequestConfig) 
   let announce: (() => void) | undefined
 
   const respond = async (requestConfig: AxiosRequestConfig): Promise<unknown> => {
-    server.requests.push({ url: String(requestConfig.url), headers: { ...requestConfig.headers } })
+    server.requests.push({ url: String(requestConfig.url), headers: { ...requestConfig.headers }, proxy: requestConfig.proxy })
     // 脚本短了就一直用最后一条：尝试几次由重试预算决定，用例只关心前几次的差别
     const reply = typeof replies === 'function'
       ? await replies(requestConfig)
@@ -243,6 +243,8 @@ interface RunOptions {
   retry?: 'recurse' | 'stop'
   /** 调用方的取消信号，即 `Networks` 构造时收到的那一个 */
   signal?: AbortSignal
+  /** 走代理时传进来的 proxy 形状，缺省 false */
+  proxy?: AxiosProxyConfig | false
   /** 每次进 `retry` 时先调它，用来在「上一次尝试已收尾、下一次还没开始」那一刻取样 */
   onRetry?: () => void
 }
@@ -256,7 +258,7 @@ const startPipeline = (server: FakeServer, run: RunOptions): PipelineRun => {
     url: run.url,
     headers: {},
     userAgent: 'vp-test/1.0',
-    proxy: false,
+    proxy: run.proxy ?? false,
     httpAgent,
     httpsAgent,
     axiosInstance: server.axiosInstance,
@@ -325,6 +327,19 @@ afterAll(() => {
   httpAgent.destroy()
   httpsAgent.destroy()
   rmSync(workspace, { recursive: true, force: true })
+})
+
+describe('代理透传', () => {
+  it('内建流式下载把调用方的 proxy 原样带进 axios 请求配置', async () => {
+    const server = createServer([{ kind: 'body', bytes: Buffer.from('abc') }])
+    const proxy: AxiosProxyConfig = { host: '127.0.0.1', port: 7890, protocol: 'http' }
+    const run = startPipeline(server, { url: URL_A, proxy })
+
+    await run.outcome
+
+    expect(server.requests).toHaveLength(1)
+    expect(server.requests[0]?.proxy).toEqual(proxy)
+  })
 })
 
 describe('节点级失败时换地址重试', () => {
