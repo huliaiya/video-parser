@@ -74,7 +74,7 @@ vi.mock('../../src/module/utils/primitives/logger', () => ({
 }))
 
 // git log 不能真跑：结论会取决于跑测机器的克隆状态（浅克隆、没配 upstream 都会变）
-vi.mock('node:child_process', () => ({ execFileSync: doubles.execFileSync }))
+vi.mock('node:child_process', () => ({ execFileSync: doubles.execFileSync, execFile: vi.fn() }))
 
 vi.mock('../../src/module/utils/diagnostics/Version', () => ({
   default: { version: '2.41.0', pluginName: 'video-parser', BotName: 'TRSS-Yunzai' }

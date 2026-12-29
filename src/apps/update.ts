@@ -14,8 +14,7 @@ import {
   type UpdateCheckResult
 } from '@/module/utils/diagnostics/update-check'
 import Version from '@/module/utils/diagnostics/Version'
-// 宿主导出的类名是小写的 update，这里改名以便与本文件的 update 方法区分
-import { update as HostUpdate } from '@/runtime/update'
+import { runSelfUpdate } from '@/module/tooling/self-update'
 import type { UpdateNotifyChannel } from '@/types/config'
 import type { CommandEvent } from '@/types/message'
 import type { PluginTask } from 'trss-yunzai'
@@ -339,23 +338,18 @@ export class vpUpdate extends plugin<'message'> {
   }
 
   /**
-   * `#vp更新`：转交宿主的更新流程。
+   * `#vp更新`：直接从仓库拉取最新版。
    *
-   * 这里不调 `clearUpdateLock()`：`up.update()` 是异步且不返回结果的（下面那行没有 await，
-   * 宿主也不给结论），装成功没成功判断不出来。而提醒锁本来就不会挡住新版本 ——
-   * `checkRemoteVersion` 在本地版本追上锁定版本时会自己解锁（`update-check.ts` 的解锁规则，每个渠道各一把锁）。
-   * 反过来在这里盲清锁，只会让更新失败的用户每 6 小时再收一次同一条提醒。
+   * 不再转交宿主的 `other/update.js`：那条路依赖宿主的更新渠道配置，且不会返回结果。
+   * 这里自己拉（git 安装用 fetch + reset，压缩包安装用仓库 tarball 覆盖），配置与数据原样保留。
    */
-  update (e: CommandEvent): boolean {
+  async update (e: CommandEvent): Promise<boolean> {
     // 更新是主人专属；非主人直接放行，让后面的插件有机会处理
     if (!e.isMaster) return false
-    let msg = e.msg
-    msg = msg.replace(/vp(插件)?/, '')
-    msg += Version.pluginName
-    e.msg = msg
-    const up = new HostUpdate(e)
-    up.e = e
-    up.update()
+    await e.reply!('开始更新 video-parser，请稍候…')
+    const result = await runSelfUpdate()
+    await e.reply!(result.message)
+    if (result.updated) vpLogger.mark(`[更新] 已更新到最新版本: ${result.message}`)
     return true
   }
 

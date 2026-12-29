@@ -1,5 +1,6 @@
 import Common from '@/module/utils/host/Common'
 import Config from '@/module/utils/config/Config'
+import { fetchBilibiliVideoInfo } from '@/module/platform/bilibili/shared/video-info-fallback'
 import { Render } from '@/module/utils/render/Render'
 import { baseHeaders } from '@/module/utils/Network/index'
 import { sendEventForward } from '@/module/utils/host/event-forward'
@@ -24,7 +25,7 @@ import { type ParseAttempt, parseSucceeded, parseUnresolved } from '@/module/uti
 import { vpLogger } from '@/module/utils/primitives/logger'
 import { wasMessageSent } from '@/module/utils/primitives/send-result'
 import type { AmagiFetchers } from '@/module/utils/primitives/types'
-import type { ArticleContentResponse, ArticleInfoResponse, BilibiliEvent, BilibiliResourceIdData as BilibiliIdData, CommentsResponse, DynamicInfoResponse, LiveCardData, UserProfileResponse, VideoInfoResponse } from '@/module/platform/bilibili/types'
+import type { ArticleContentResponse, ArticleInfoResponse, BilibiliEvent, BilibiliResourceIdData as BilibiliIdData, CommentsResponse, DynamicInfoResponse, LiveCardData, UserProfileResponse } from '@/module/platform/bilibili/types'
 
 const { DynamicType } = loadAmagiEnums()
 
@@ -274,7 +275,7 @@ const parseAvDynamic: DynamicParser = async scope => {
     await runDynamicTasks({
       poster: async () => {
         const [INFODATA, userProfileData] = await Promise.all([
-          ctx.amagi.bilibili.fetchVideoInfo({ bvid }, buildAmagiRequestConfig()) as Promise<VideoInfoResponse>,
+          fetchBilibiliVideoInfo(bvid, () => ctx.amagi.bilibili.fetchVideoInfo({ bvid }, buildAmagiRequestConfig())),
           getUserCard()
         ])
 

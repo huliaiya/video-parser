@@ -50,7 +50,8 @@ import { collectBilibiliStreamUrls, dedupeBilibiliVideoStreams, getBilibiliAccep
 import { formatVideoStats } from './text-stats'
 import { bilibiliProcessVideos, getvideosize } from '@/module/platform/bilibili/shared/video-quality'
 import { resolveVideoPage } from './video-page'
-import type { BangumiInfoResponse, BangumiPlayResponse, BilibiliConstructorData, BilibiliDanmakuItem, BilibiliResourceDataType as BilibiliDataType, BilibiliEvent, BilibiliResourceIdData as BilibiliIdData, BilibiliQualityResult, BilibiliVideoStream, CommentsResponse, GetVideoInput, UserProfileResponse, VideoInfoResponse } from '@/module/platform/bilibili/types'
+import { fetchBilibiliVideoInfo } from '@/module/platform/bilibili/shared/video-info-fallback'
+import type { BangumiInfoResponse, BangumiPlayResponse, BilibiliConstructorData, BilibiliDanmakuItem, BilibiliResourceDataType as BilibiliDataType, BilibiliEvent, BilibiliResourceIdData as BilibiliIdData, BilibiliQualityResult, BilibiliVideoStream, CommentsResponse, GetVideoInput, UserProfileResponse } from '@/module/platform/bilibili/types'
 import type { ParseWorkType } from '@/types/database'
 import { vpLogger } from '@/module/utils/primitives/logger'
 import { getErrorMessage } from '@/module/utils/primitives/error-message'
@@ -192,8 +193,9 @@ export class Bilibili extends Base {
       await this.e.reply('该视频链接缺少 BV 号，无法解析')
       return { outcome: parseUnresolved(`one_video 链接提不出 BV 号: ${JSON.stringify(iddata)}`), sent: sentContent }
     }
+    const bvid = iddata.bvid
     // Amagi 以方法名分派固定响应；第三方边界在各调用点收窄到本文件读取的字段。
-    const infoData = await this.amagi.bilibili.fetchVideoInfo({ bvid: iddata.bvid }, buildAmagiRequestConfig()) as VideoInfoResponse
+    const infoData = await fetchBilibiliVideoInfo(bvid, () => this.amagi.bilibili.fetchVideoInfo({ bvid }, buildAmagiRequestConfig()))
     context?.signal.throwIfAborted()
     const playUrlData = await this.amagi.bilibili.fetchVideoStreamUrl({
       avid: infoData.data.data.aid,

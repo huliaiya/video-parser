@@ -9,6 +9,7 @@ import { mergeFile } from '@/module/utils/media/ffmpeg'
 import { Render } from '@/module/utils/render/Render'
 import { sanitizeFilenameSegment } from '@/module/utils/media/filename'
 import { withVideoWait } from '@/module/utils/parse/ParseScheduler'
+import { fetchBilibiliVideoInfo } from '@/module/platform/bilibili/shared/video-info-fallback'
 import { buildBilibiliAdditionalCard, cover, generateDecorationCard, replacetext } from '@/module/platform/bilibili/shared/dynamic-card'
 import { buildDynamicAuthorFields, buildForwardAuthorBase, buildForwardOriginalContent } from '@/module/platform/bilibili/shared/dynamic-info'
 import { buildForwardPayload, buildLiveRcmdPayload } from '@/module/platform/bilibili/shared/dynamic-payload'
@@ -214,7 +215,11 @@ const renderAvCard: BilibiliCardRenderer = async scope => {
   if (dynamicItem.Dynamic_Data.modules.module_dynamic.major?.type === 'MAJOR_TYPE_ARCHIVE') {
     const bvid = dynamicItem.Dynamic_Data?.modules.module_dynamic.major?.archive?.bvid || ''
     // 这一跳迁移前就是匿名取（`''`），原样保留：推送量大，带登录态更容易把 ck 推上风控
-    const INFODATA = asAmagiResponse<{ data: BilibiliVideoInfo }>(await bilibiliFetcher.fetchVideoInfo({ bvid }, buildAmagiRequestConfig('')))
+    const INFODATA = asAmagiResponse<{ data: BilibiliVideoInfo }>(await fetchBilibiliVideoInfo(
+      bvid,
+      () => bilibiliFetcher.fetchVideoInfo({ bvid }, buildAmagiRequestConfig('')),
+      ''
+    ))
     ctx.dycrad = INFODATA.data.data
 
     if (INFODATA.data.data.redirect_url) {
@@ -533,7 +538,7 @@ const parseDynamicMedia = async (
           await getSharedParseCoordinator().submitMedia('bilibili', `q8:push:bilibili:${dynamicId}:${botId}:${groupId}`, 'q8:push:bilibili', async () =>
             await withMediaTaskScope({ removeCache: Boolean(Config.app.removeCache) }, async () => {
               vpLogger.mark(`当前处于自动推送状态，解析到的视频大小为 ${logger.yellow(Number(videoSize))} MB`)
-              const infoData = asAmagiResponse<{ data: BilibiliVideoInfo }>(await io.amagi.bilibili.fetchVideoInfo({ bvid }, buildAmagiRequestConfig()))
+              const infoData = asAmagiResponse<{ data: BilibiliVideoInfo }>(await fetchBilibiliVideoInfo(bvid, () => io.amagi.bilibili.fetchVideoInfo({ bvid }, buildAmagiRequestConfig())))
               // 首位不再是裸 base_url：它可能就是本机解析不了的 PCDN，候选清单把它排到了最后
               const videoCandidates = collectBilibiliStreamUrls(playUrlDash.video?.[0])
               const audioCandidates = collectBilibiliStreamUrls(playUrlDash.audio?.[0])
