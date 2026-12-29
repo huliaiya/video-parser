@@ -19,5 +19,21 @@ export const facebookInfoBasic: FacebookInfoData = {
   width: 1280,
   height: 720,
   videoId: '1139750258421213',
-  shareUrl: 'https://www.facebook.com/reel/1139750258421213/'
+  shareUrl: 'https://www.facebook.com/reel/1139750258421213/',
+  comments: [
+    {
+      author: 'Wahyu Anto',
+      authorAvatar: mockAvatar('Wahyu', 120),
+      text: 'What...is that true...its not water but ice...how cold is it',
+      likes: 12,
+      createdTime: 1798532543
+    },
+    {
+      author: 'Dhevi Fransiska',
+      authorAvatar: mockAvatar('Dhevi', 120),
+      text: 'Ihh mantap',
+      likes: 3,
+      createdTime: 1798531671
+    }
+  ]
 }

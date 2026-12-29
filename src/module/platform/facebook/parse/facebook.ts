@@ -11,6 +11,7 @@ import { vpLogger } from '@/module/utils/primitives/logger'
 import type { ParseWorkType } from '@/types/database'
 import type { ParseExecutionContext } from '@/module/utils/parse/ParseScheduler'
 import type { FacebookLinkData } from '@/module/platform/facebook/getid'
+import { fetchFacebookComments } from './comments'
 
 /** Facebook 移动端分享页 UA：移动版页面把播放数据内嵌在 HTML 里，桌面版多半要登录 */
 export const FACEBOOK_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
@@ -41,6 +42,8 @@ export interface FacebookVideoInfo {
   shareUrl: string
   /** 作品 ID（reel/video 路径里的数字，取不到为空串） */
   videoId: string
+  /** 评论 GraphQL 用的 feedback_id（页面内嵌的 pfbid base64，取不到为空串） */
+  feedbackId: string
 }
 
 const decodeHtml = (value: string): string =>
@@ -112,6 +115,8 @@ export const normalizeFacebookVideo = (html: string, pageUrl = ''): FacebookVide
   const authorAvatar = authorAvatarMatch?.[1] ? decodeHtml(authorAvatarMatch[1]) : ''
   const captionMatch = source.match(/caption:\{text:"((?:[^"\\]|\\.)*)"/)
   const caption = captionMatch?.[1] ? decodeHtml(captionMatch[1]) : ''
+  const feedbackIdMatch = source.match(/feedback_id:"([^"]+)"/)
+  const feedbackId = feedbackIdMatch?.[1] ?? ''
 
   return {
     title: caption || title,
@@ -127,7 +132,8 @@ export const normalizeFacebookVideo = (html: string, pageUrl = ''): FacebookVide
     width: Number(readMeta(source, 'og:video:width')) || 0,
     height: Number(readMeta(source, 'og:video:height')) || 0,
     shareUrl: canonical,
-    videoId
+    videoId,
+    feedbackId
   }
 }
 
@@ -173,6 +179,16 @@ export class Facebook extends Base {
       fetchFacebookImageAsDataUrl(video.authorAvatar)
     ])
 
+    // 评论区：条数由锅巴面板 facebook.numcomment 控制，0 表示不取；评论头像同样要内联
+    const commentLimit = Math.floor(Config.facebook.numcomment ?? 0)
+    const rawComments = commentLimit > 0 && video.feedbackId
+      ? await fetchFacebookComments(video.feedbackId, commentLimit, video.shareUrl)
+      : []
+    const comments = await Promise.all(rawComments.map(async comment => ({
+      ...comment,
+      authorAvatar: comment.authorAvatar ? await fetchFacebookImageAsDataUrl(comment.authorAvatar) : ''
+    })))
+
     const sendInfo = async (signal: AbortSignal): Promise<void> => {
       if (signal.aborted) return
       const img = await Render('facebook/info', {
@@ -187,7 +203,8 @@ export class Facebook extends Base {
         width: video.width,
         height: video.height,
         videoId: video.videoId,
-        shareUrl: video.shareUrl
+        shareUrl: video.shareUrl,
+        comments
       })
       if (!img || signal.aborted) return
       const replyResult = await this.e!.reply!(img)

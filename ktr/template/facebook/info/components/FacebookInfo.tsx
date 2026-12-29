@@ -121,6 +121,41 @@ export const FacebookInfo: React.FC<PosterProps<FacebookInfoData>> = React.memo(
             )}
           </div>
         )}
+
+        {data.comments && data.comments.length > 0 && (
+          <div className="mt-10 flex flex-col gap-5">
+            <div className="flex items-center gap-4 text-[34px] font-semibold text-muted">
+              <MessageCircle size={40} />
+              评论区 · 前 {data.comments.length} 条
+            </div>
+            {data.comments.map((comment, index) => (
+              <div key={index} className="flex gap-5 rounded-3xl bg-surface/70 p-8">
+                {comment.authorAvatar && (
+                  <img
+                    src={comment.authorAvatar}
+                    alt=""
+                    className="h-16 w-16 shrink-0 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-4">
+                    <span className="text-[32px] font-semibold text-foreground/85 select-text">{comment.author}</span>
+                    {comment.likes > 0 && (
+                      <span className="text-[26px] text-muted">赞 {formatCount(comment.likes)}</span>
+                    )}
+                  </div>
+                  <div
+                    className="mt-2 text-[34px] leading-snug text-foreground/90 select-text"
+                    style={{ wordBreak: 'break-word' }}
+                  >
+                    {comment.text}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </DefaultLayout>
   )
