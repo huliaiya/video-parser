@@ -287,6 +287,12 @@ export const groupFull: GroupStatisticsData = {
         totalDurationMs: 0,
         durationSamples: 0,
         totalBytes: 0
+      },
+      instagram: {
+        mediaCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
       }
     }
   }

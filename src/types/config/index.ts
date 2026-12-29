@@ -5,6 +5,7 @@ import type { DouyinConfig } from './douyin'
 import type { FacebookConfig } from './facebook'
 import type { HongguoConfig } from './hongguo'
 import type { HuisenConfig } from './huisen'
+import type { InstagramConfig } from './instagram'
 import type { KuaishouConfig } from './kuaishou'
 import type { PushlistConfig } from './pushlist'
 import type { RequestConfig } from './request'
@@ -25,6 +26,7 @@ export type { DouyinConfig, DouyinLiveConfig, DouyinPushConfig } from './douyin'
 export type { FacebookConfig } from './facebook'
 export type { HongguoConfig } from './hongguo'
 export type { HuisenConfig } from './huisen'
+export type { InstagramConfig } from './instagram'
 export type { KuaishouConfig } from './kuaishou'
 export type { BilibiliPushItem, DouyinPushItem, PushlistConfig } from './pushlist'
 export type { AmagiConfig, ProxyAuth, ProxyConfig, RequestConfig, ResolvedProxy } from './request'
@@ -42,6 +44,7 @@ export interface PluginConfigMap {
   huisen: HuisenConfig
   hongguo: HongguoConfig
   facebook: FacebookConfig
+  instagram: InstagramConfig
   pushlist: PushlistConfig
   request: RequestConfig
   upload: UploadConfig

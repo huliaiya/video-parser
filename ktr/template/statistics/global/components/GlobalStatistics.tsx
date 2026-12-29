@@ -277,6 +277,11 @@ export const GlobalStatistics: React.FC<PosterProps<GlobalStatisticsData>> = (pr
       name: PLATFORM_META.facebook.name,
       logo: platformLogo('facebook', dark),
       color: platformColor('facebook', dark)
+    },
+    instagram: {
+      name: PLATFORM_META.instagram.name,
+      logo: platformLogo('instagram', dark),
+      color: platformColor('instagram', dark)
     }
   }
 

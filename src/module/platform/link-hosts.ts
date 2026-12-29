@@ -16,3 +16,6 @@ export const HONGGUO_HOST_SUFFIXES: readonly string[] = ['novelquickapp.com']
 
 /** Facebook 入口与注册表共用，避免入口为取 hosts 引入 Config。 */
 export const FACEBOOK_HOST_SUFFIXES: readonly string[] = ['facebook.com', 'fb.watch', 'fb.com']
+
+/** Instagram 入口与注册表共用，避免入口为取 hosts 引入 Config。 */
+export const INSTAGRAM_HOST_SUFFIXES: readonly string[] = ['instagram.com', 'instagr.am']

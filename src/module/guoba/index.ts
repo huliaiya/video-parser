@@ -28,7 +28,7 @@ export * from '@/module/guoba/schemas/index'
 
 /** 锅巴只允许写入 `getConfigData()` 暴露的配置域。 */
 const CONFIG_NAMES = [
-  'app', 'bilibili', 'cookies', 'douyin', 'facebook', 'hongguo', 'huisen', 'kuaishou',
+  'app', 'bilibili', 'cookies', 'douyin', 'facebook', 'hongguo', 'huisen', 'instagram', 'kuaishou',
   'pushlist', 'request', 'upload', 'xiaohongshu'
 ] as const satisfies readonly ConfigName[]
 
@@ -67,6 +67,7 @@ const schemas: GuobaSchema[] = [
   sections.huisen,
   sections.hongguo,
   sections.facebook,
+  sections.instagram,
   sections.bilibili,
   sections.kuaishou,
   sections.xiaohongshu,
@@ -106,6 +107,7 @@ export function supportGuoba (): GuobaSupport {
           huisen: Config.huisen,
           hongguo: Config.hongguo,
           facebook: Config.facebook,
+          instagram: Config.instagram,
           upload: Config.upload,
           request: Config.request
         }

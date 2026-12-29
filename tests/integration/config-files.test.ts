@@ -25,6 +25,7 @@ describe('default configuration files', () => {
       'facebook.yaml',
       'hongguo.yaml',
       'huisen.yaml',
+      'instagram.yaml',
       'kuaishou.yaml',
       'pushlist.yaml',
       'request.yaml',
@@ -49,6 +50,7 @@ describe('default configuration files', () => {
     expect(parsed.facebook?.switch).toBeTypeOf('boolean')
     expect(parsed.hongguo?.switch).toBeTypeOf('boolean')
     expect(parsed.huisen?.switch).toBeTypeOf('boolean')
+    expect(parsed.instagram?.switch).toBeTypeOf('boolean')
     expect(parsed.kuaishou?.kuaishoutool).toBeTypeOf('boolean')
     expect(parsed.xiaohongshu?.switch).toBeTypeOf('boolean')
   })

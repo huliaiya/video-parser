@@ -788,7 +788,7 @@ export const reloadHostPlugin = async (options: HostReloadOptions = {}): Promise
 export const CONFIG_REBUILD_DEBOUNCE_MS = 2000
 
 /** 这些 yaml 被 app 构造函数读，变了命令表才可能跟着变 */
-const COMMAND_TABLE_CONFIGS: ReadonlySet<ConfigName> = new Set<ConfigName>(['app', 'douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook'])
+const COMMAND_TABLE_CONFIGS: ReadonlySet<ConfigName> = new Set<ConfigName>(['app', 'douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram'])
 
 let timer: ReturnType<typeof setTimeout> | undefined
 const pending = new Set<ConfigName>()

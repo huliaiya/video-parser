@@ -416,7 +416,8 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
       // 回森、红果、Facebook 当前的解析路径还没上报媒体度量，条目保留但全 0，平均值必须缺省
       huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }
@@ -629,7 +630,8 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
       xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }

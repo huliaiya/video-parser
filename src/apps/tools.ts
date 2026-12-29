@@ -5,6 +5,7 @@ import { Xiaohongshu, getXiaohongshuID } from '@/module/platform/xiaohongshu/ind
 import { HuiSen, GetHuiSenID } from '@/module/platform/huisen/index'
 import { Hongguo, GetHongguoShare } from '@/module/platform/hongguo/index'
 import { Facebook, GetFacebookLink } from '@/module/platform/facebook/index'
+import { Instagram, GetInstagramLink } from '@/module/platform/instagram/index'
 import Config from '@/module/utils/config/Config'
 import Common from '@/module/utils/host/Common'
 import UploadRecord from '@/module/utils/media/UploadRecord'
@@ -185,7 +186,8 @@ const PLATFORM_ROUTE_SWITCH = (): Record<SupportedPlatform, boolean | undefined>
     xiaohongshu: Config.xiaohongshu?.switch,
     huisen: Config.huisen?.switch,
     hongguo: Config.hongguo?.switch,
-    facebook: Config.facebook?.switch
+    facebook: Config.facebook?.switch,
+    instagram: Config.instagram?.switch
   }
 }
 
@@ -219,7 +221,8 @@ const PLATFORM_LINK_FILTER: Record<SupportedPlatform, ReadonlySet<SupportedPlatf
   xiaohongshu: new Set<SupportedPlatform>(['xiaohongshu']),
   huisen: new Set<SupportedPlatform>(['huisen']),
   hongguo: new Set<SupportedPlatform>(['hongguo']),
-  facebook: new Set<SupportedPlatform>(['facebook'])
+  facebook: new Set<SupportedPlatform>(['facebook']),
+  instagram: new Set<SupportedPlatform>(['instagram'])
 }
 
 /** 平台处理器拿到的 `e.msg` 已经是派发器切好的单条链接，这里只是二次入口的兜底。 */
@@ -334,7 +337,7 @@ const recordParseStatistics = async (
 }
 
 /** 有统计表列的平台；新增平台时这里与 StatisticsPlatform / statistics.ts 的 PLATFORMS 同步 */
-const STATISTICS_PLATFORMS: ReadonlySet<Platform> = new Set<Platform>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo'])
+const STATISTICS_PLATFORMS: ReadonlySet<Platform> = new Set<Platform>(['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram'])
 
 const toStatisticsPlatform = (platform: Platform): StatisticsPlatform | undefined =>
   STATISTICS_PLATFORMS.has(platform) ? platform as StatisticsPlatform : undefined
@@ -539,7 +542,8 @@ export class vpTools extends plugin<'message'> {
       xiaohongshu: { businessName: '小红书笔记解析', run: async (event, context) => await this._xiaohongshu(event, { ...options, context }) },
       huisen: { businessName: '回森视频解析', run: async (event, context) => await this._huisen(event, { ...options, context }) },
       hongguo: { businessName: '红果短剧解析', run: async (event, context) => await this._hongguo(event, { ...options, context }) },
-      facebook: { businessName: 'Facebook视频解析', run: async (event, context) => await this._facebook(event, { ...options, context }) }
+      facebook: { businessName: 'Facebook视频解析', run: async (event, context) => await this._facebook(event, { ...options, context }) },
+      instagram: { businessName: 'Instagram视频解析', run: async (event, context) => await this._instagram(event, { ...options, context }) }
     }
 
     const seen = new Set<string>()
@@ -1114,6 +1118,24 @@ export class vpTools extends plugin<'message'> {
     const result = await facebook.parse(linkAttempt.value, options.context)
     if (isParseUnresolved(result)) return result
     await recordParseStatistics(e, 'facebook', { workType: facebook.workType, durationMs: Date.now() - startedAt })
+    return result
+  }
+
+  async instagram (e: CommandEvent): Promise<boolean> {
+    if (!isVideoToolEnabled(Config.app)) return false
+    return await this.dispatchLinks(e, e.msg || '')
+  }
+
+  async _instagram (e: CommandEvent, options: ParseOptions = {}): Promise<ParseAttempt<unknown>> {
+    const url = firstPlatformLink('instagram', e.msg)
+    if (!url) return parseUnresolved(`消息里抽不出 Instagram 链接: ${e.msg}`)
+    const startedAt = Date.now()
+    const linkAttempt = GetInstagramLink(url)
+    if (isParseUnresolved(linkAttempt)) return linkAttempt
+    const instagram = new Instagram(e)
+    const result = await instagram.parse(linkAttempt.value, options.context)
+    if (isParseUnresolved(result)) return result
+    await recordParseStatistics(e, 'instagram', { workType: instagram.workType, durationMs: Date.now() - startedAt })
     return result
   }
 

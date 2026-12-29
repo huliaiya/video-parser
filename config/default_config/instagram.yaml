@@ -1,0 +1,8 @@
+# Instagram 视频解析开关，单独开关，受「视频解析工具总开关」影响
+switch: true
+
+# Instagram 解析提示，发送提示信息：“检测到 Instagram 链接，开始解析”
+tip: true
+
+# Instagram 视频信息卡里最多附带几条评论，0 表示不获取评论
+numcomment: 5

@@ -34,6 +34,7 @@ const huisenActionMock = vi.hoisted(() => vi.fn())
 const getHongguoShareMock = vi.hoisted(() => vi.fn())
 const hongguoActionMock = vi.hoisted(() => vi.fn())
 const facebookActionMock = vi.hoisted(() => vi.fn())
+const instagramActionMock = vi.hoisted(() => vi.fn())
 const recordParseMock = vi.hoisted(() => vi.fn())
 const recordMediaMetricsMock = vi.hoisted(() => vi.fn())
 const reactionStates = vi.hoisted(() => new Map<string, string[]>())
@@ -60,7 +61,8 @@ const workTypeRefs = vi.hoisted(() => ({
   xiaohongshu: undefined as ParseWorkType | undefined,
   huisen: undefined as ParseWorkType | undefined,
   hongguo: undefined as ParseWorkType | undefined,
-  facebook: undefined as ParseWorkType | undefined
+  facebook: undefined as ParseWorkType | undefined,
+  instagram: undefined as ParseWorkType | undefined
 }))
 
 const config = vi.hoisted(() => ({
@@ -72,6 +74,7 @@ const config = vi.hoisted(() => ({
   huisen: { switch: true },
   hongguo: { switch: true },
   facebook: { switch: true },
+  instagram: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -194,6 +197,13 @@ vi.mock('../../src/module/platform/facebook/index', () => ({
   GetFacebookLink: (url: string) => ({ outcome: 'succeeded', value: { url } })
 }))
 
+vi.mock('../../src/module/platform/instagram/index', () => ({
+  Instagram: vi.fn(function () {
+    return { parse: instagramActionMock, get workType () { return workTypeRefs.instagram } }
+  }),
+  GetInstagramLink: (url: string) => ({ outcome: 'succeeded', value: { url } })
+}))
+
 Object.assign(globalThis, { plugin: PluginContextDouble as unknown as typeof plugin })
 globalThis.logger = {
   debug: vi.fn(),
@@ -214,7 +224,8 @@ const parserConstructors = {
   xiaohongshu: (await import('../../src/module/platform/xiaohongshu/index')).Xiaohongshu,
   huisen: (await import('../../src/module/platform/huisen/index')).HuiSen,
   hongguo: (await import('../../src/module/platform/hongguo/index')).Hongguo,
-  facebook: (await import('../../src/module/platform/facebook/index')).Facebook
+  facebook: (await import('../../src/module/platform/facebook/index')).Facebook,
+  instagram: (await import('../../src/module/platform/instagram/index')).Instagram
 }
 
 const createEvent = (userId: string, groupId = 'group-1') => ({
@@ -301,6 +312,8 @@ beforeEach(() => {
   hongguoActionMock.mockResolvedValue(parseSucceeded())
   facebookActionMock.mockReset()
   facebookActionMock.mockResolvedValue(parseSucceeded())
+  instagramActionMock.mockReset()
+  instagramActionMock.mockResolvedValue(parseSucceeded())
   recordLiveRoomMock.mockReset()
   recordLiveRoomMock.mockResolvedValue(true)
   resolveCardTitleMock.mockReset()

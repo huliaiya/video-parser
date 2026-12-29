@@ -165,7 +165,7 @@ describe('StatisticsDBBase', () => {
         xiaohongshu: 0,
         huisen: 0,
         hongguo: 0,
-        facebook: 0
+        facebook: 0, instagram: 0
       }
     })
   })
@@ -186,7 +186,7 @@ describe('StatisticsDBBase', () => {
       xiaohongshu: 0,
       huisen: 0,
       hongguo: 0,
-      facebook: 0
+      facebook: 0, instagram: 0
     })
   })
 
@@ -199,13 +199,13 @@ describe('StatisticsDBBase', () => {
 
     expect(await db.getGlobalSummary()).toMatchObject({
       totalParses: 3,
-      platformStats: { huisen: 1, hongguo: 1, facebook: 1, douyin: 0 }
+      platformStats: { huisen: 1, hongguo: 1, facebook: 1, instagram: 0, douyin: 0 }
     })
-    expect((await db.getRecentHistory(1))[0]).toMatchObject({ totalParses: 3, huisen: 1, hongguo: 1, facebook: 1 })
+    expect((await db.getRecentHistory(1))[0]).toMatchObject({ totalParses: 3, huisen: 1, hongguo: 1, facebook: 1, instagram: 0 })
     expect(await db.getGroupUserRanking('group-1')).toEqual([
-      { userId: 'user-1', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 1, hongguo: 0, facebook: 0 },
-      { userId: 'user-2', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 1, facebook: 0 },
-      { userId: 'user-3', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 1 }
+      { userId: 'user-1', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 1, hongguo: 0, facebook: 0, instagram: 0 },
+      { userId: 'user-2', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 1, facebook: 0, instagram: 0 },
+      { userId: 'user-3', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 1, instagram: 0 }
     ])
     expect((await db.getGroupWorkTypeStats('group-1')).map(row => [row.platform, row.workType, row.parseCount])).toEqual(
       expect.arrayContaining([['huisen', 'video', 1], ['hongguo', 'video', 1], ['facebook', 'video', 1]])
@@ -241,15 +241,16 @@ describe('StatisticsDBBase', () => {
 
     const db = await reopenStatisticsDB(dataPath)
     const columns = await db.allQuery<{ name: string }>('PRAGMA table_info(ParseHistory)')
-    expect(columns.map(column => column.name)).toEqual(expect.arrayContaining(['huisen', 'hongguo', 'facebook']))
+    expect(columns.map(column => column.name)).toEqual(expect.arrayContaining(['huisen', 'hongguo', 'facebook', 'instagram']))
     expect(await db.allQuery(
-      "SELECT date, totalParses, huisen, hongguo, facebook FROM ParseHistory WHERE date = '2000-01-01'"
-    )).toEqual([{ date: '2000-01-01', totalParses: 3, huisen: 0, hongguo: 0, facebook: 0 }])
+      "SELECT date, totalParses, huisen, hongguo, facebook, instagram FROM ParseHistory WHERE date = '2000-01-01'"
+    )).toEqual([{ date: '2000-01-01', totalParses: 3, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 }])
 
     await db.recordParse('group-1', 'user-1', 'huisen')
     await db.recordParse('group-1', 'user-2', 'hongguo')
     await db.recordParse('group-1', 'user-3', 'facebook')
-    expect((await db.getRecentHistory(1))[0]).toMatchObject({ totalParses: 3, huisen: 1, hongguo: 1, facebook: 1 })
+    await db.recordParse('group-1', 'user-4', 'instagram')
+    expect((await db.getRecentHistory(1))[0]).toMatchObject({ totalParses: 4, huisen: 1, hongguo: 1, facebook: 1, instagram: 1 })
   })
 
   it('keeps existing rows when the same database is initialised again', async () => {
@@ -289,12 +290,12 @@ describe('StatisticsDBBase', () => {
       await seed(db, 'user-6', 'facebook', 1)
 
       expect(await db.getGroupUserRanking('group-1')).toEqual([
-        { userId: 'user-1', totalParses: 5, douyin: 3, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 },
-        { userId: 'user-2', totalParses: 4, douyin: 0, bilibili: 0, kuaishou: 4, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 },
-        { userId: 'user-5', totalParses: 3, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 3, facebook: 0 },
-        { userId: 'user-4', totalParses: 2, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 2, hongguo: 0, facebook: 0 },
-        { userId: 'user-3', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 1, huisen: 0, hongguo: 0, facebook: 0 },
-        { userId: 'user-6', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 1 }
+        { userId: 'user-1', totalParses: 5, douyin: 3, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 },
+        { userId: 'user-2', totalParses: 4, douyin: 0, bilibili: 0, kuaishou: 4, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 },
+        { userId: 'user-5', totalParses: 3, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 3, facebook: 0, instagram: 0 },
+        { userId: 'user-4', totalParses: 2, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 2, hongguo: 0, facebook: 0, instagram: 0 },
+        { userId: 'user-3', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 1, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 },
+        { userId: 'user-6', totalParses: 1, douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 1, instagram: 0 }
       ])
     })
 
@@ -305,7 +306,7 @@ describe('StatisticsDBBase', () => {
       await db.recordParse('group-2', 'user-9', 'douyin')
 
       expect(await db.getGroupUserRanking('group-1')).toEqual([
-        { userId: 'user-1', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 }
+        { userId: 'user-1', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 }
       ])
     })
 
@@ -337,11 +338,11 @@ describe('StatisticsDBBase', () => {
       await seed(db, 'a', 'douyin', 1)
 
       expect(await db.getGroupUserRanking('group-1', 2)).toEqual([
-        { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 },
-        { userId: 'b', totalParses: 1, douyin: 0, bilibili: 1, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 }
+        { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 },
+        { userId: 'b', totalParses: 1, douyin: 0, bilibili: 1, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 }
       ])
       expect(await db.getGroupUserRanking('group-1', 1)).toEqual([
-        { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 }
+        { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 }
       ])
     })
   })
@@ -783,8 +784,8 @@ describe('StatisticsDBBase', () => {
       }
 
       expect(await db.getGlobalGroupRecentHistory()).toEqual([
-        { date: dates.first, totalParses: 5, douyin: 0, bilibili: 0, kuaishou: 3, xiaohongshu: 1, huisen: 0, hongguo: 1, facebook: 0 },
-        { date: dates.last, totalParses: 10, douyin: 4, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 2, hongguo: 0, facebook: 2 }
+        { date: dates.first, totalParses: 5, douyin: 0, bilibili: 0, kuaishou: 3, xiaohongshu: 1, huisen: 0, hongguo: 1, facebook: 0, instagram: 0 },
+        { date: dates.last, totalParses: 10, douyin: 4, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 2, hongguo: 0, facebook: 2, instagram: 0 }
       ])
     })
 
@@ -798,7 +799,7 @@ describe('StatisticsDBBase', () => {
       }
       const rows = await db.getGlobalGroupRecentHistory()
       expect(rows).toHaveLength(1)
-      expect(rows[0]).toMatchObject({ totalParses: 31, douyin: 31, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0 })
+      expect(rows[0]).toMatchObject({ totalParses: 31, douyin: 31, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 })
     })
 
     it('T11：空库和只有私聊的群历史都返回空数组', async () => {

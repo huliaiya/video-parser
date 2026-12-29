@@ -38,7 +38,7 @@ interface HelpPlatformConfig {
 }
 
 /** 拥有帮助条目的平台配置节 */
-type HelpPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook'
+type HelpPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram'
 
 const ConfigSafe = (name: HelpPlatform): HelpPlatformConfig | null => {
   try {
@@ -68,6 +68,7 @@ const enabledPlatforms = (): string => {
   if (ConfigSafe('huisen')?.switch) names.push('回森')
   if (ConfigSafe('hongguo')?.switch) names.push('红果短剧')
   if (ConfigSafe('facebook')?.switch) names.push('Facebook')
+  if (ConfigSafe('instagram')?.switch) names.push('Instagram')
   return names.length > 0 ? `支持「${names.join('」「')}」` : '暂无可用平台'
 }
 

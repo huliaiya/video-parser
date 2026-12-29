@@ -43,7 +43,7 @@ export interface MediaMetricsView {
 }
 
 /** 和 StatisticsPlatform 保持一致 */
-export type MediaMetricsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook'
+export type MediaMetricsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram'
 
 /** 单个平台的媒体度量 */
 export interface MediaMetricsPlatformView {

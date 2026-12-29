@@ -25,6 +25,7 @@ const CONFIG_FILES = [
   'facebook.yaml',
   'hongguo.yaml',
   'huisen.yaml',
+  'instagram.yaml',
   'kuaishou.yaml',
   'pushlist.yaml',
   'request.yaml',

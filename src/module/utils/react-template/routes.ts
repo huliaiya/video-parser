@@ -32,6 +32,7 @@ export const REACT_TEMPLATE_ROUTES = [
   'facebook/info',
   'hongguo/info',
   'huisen/comment',
+  'instagram/info',
   'kuaishou/comment',
   'kuaishou/qrcodeImg',
   'other/changelog',

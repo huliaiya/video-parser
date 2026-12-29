@@ -29,6 +29,7 @@ interface TemplateRegistry {
   'facebook/info': typeof import('../../ktr/template/facebook/info/index').default
   'hongguo/info': typeof import('../../ktr/template/hongguo/info/index').default
   'huisen/comment': typeof import('../../ktr/template/huisen/comment/index').default
+  'instagram/info': typeof import('../../ktr/template/instagram/info/index').default
   'kuaishou/comment': typeof import('../../ktr/template/kuaishou/comment/index').default
   'kuaishou/qrcodeImg': typeof import('../../ktr/template/kuaishou/qrcodeImg/index').default
   'other/changelog': typeof import('../../ktr/template/other/changelog/index').default

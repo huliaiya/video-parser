@@ -37,6 +37,7 @@ import type { DouyinUserListData } from '../ktr/template/douyin/userlist/compone
 import type { DouyinVideoWorkData } from '../ktr/template/douyin/video-work/components/types'
 import type { FacebookInfoData } from '../ktr/template/facebook/info/components/types'
 import type { HongguoInfoData } from '../ktr/template/hongguo/info/components/types'
+import type { InstagramInfoData } from '../ktr/template/instagram/info/components/types'
 import type { HuisenCommentData } from '../ktr/template/huisen/comment/components/types'
 import type { KuaishouCommentData } from '../ktr/template/kuaishou/comment/components/types'
 import type { KuaishouQrcodeImgData } from '../ktr/template/kuaishou/qrcodeImg/components/types'
@@ -87,6 +88,7 @@ declare module '@/module/utils/react-template/types' {
     'douyin/video-work': DouyinVideoWorkData
     'facebook/info': FacebookInfoData
     'hongguo/info': HongguoInfoData
+    'instagram/info': InstagramInfoData
     'huisen/comment': HuisenCommentData
     'kuaishou/comment': KuaishouCommentData
     'kuaishou/qrcodeImg': KuaishouQrcodeImgData
@@ -136,6 +138,7 @@ interface TemplateDefinitionMap {
   'douyin/video-work': typeof import('../ktr/template/douyin/video-work/index').default
   'facebook/info': typeof import('../ktr/template/facebook/info/index').default
   'hongguo/info': typeof import('../ktr/template/hongguo/info/index').default
+  'instagram/info': typeof import('../ktr/template/instagram/info/index').default
   'huisen/comment': typeof import('../ktr/template/huisen/comment/index').default
   'kuaishou/comment': typeof import('../ktr/template/kuaishou/comment/index').default
   'kuaishou/qrcodeImg': typeof import('../ktr/template/kuaishou/qrcodeImg/index').default

@@ -7,7 +7,7 @@ export interface ApiErrorData {
   /** 错误类型 */
   type: 'business_error'
   /** 平台名称 */
-  platform: 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'system' | 'unknown'
+  platform: 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'system' | 'unknown'
   /** 错误信息 */
   error: BusinessError
   /** 调用的方法名 */

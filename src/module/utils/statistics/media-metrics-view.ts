@@ -59,7 +59,8 @@ export const buildMediaMetricsView = (summary: MediaMetricsSummary): MediaMetric
       xiaohongshu: { ...summary.platforms.xiaohongshu },
       huisen: { ...summary.platforms.huisen },
       hongguo: { ...summary.platforms.hongguo },
-      facebook: { ...summary.platforms.facebook }
+      facebook: { ...summary.platforms.facebook },
+      instagram: { ...summary.platforms.instagram }
     }
   }
 }

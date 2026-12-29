@@ -15,6 +15,7 @@ import type {
   HongguoConfig,
   FacebookConfig,
   HuisenConfig,
+  InstagramConfig,
   KuaishouConfig,
   PluginConfigMap,
   ProxyConfig,
@@ -73,6 +74,7 @@ const CONFIG_NAMES: ConfigName[] = [
   'facebook',
   'hongguo',
   'huisen',
+  'instagram',
   'kuaishou',
   'pushlist',
   'request',
@@ -289,6 +291,10 @@ export class Cfg {
 
   get facebook (): FacebookConfig {
     return this.getDefOrConfig('facebook')
+  }
+
+  get instagram (): InstagramConfig {
+    return this.getDefOrConfig('instagram')
   }
 
   get request (): RequestConfig {
