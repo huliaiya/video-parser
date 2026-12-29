@@ -26,9 +26,9 @@ export * from './helpers'
 export * from './shared'
 export * from '@/module/guoba/schemas/index'
 
-/** 锅巴只允许写入 `getConfigData()` 暴露的九个配置域。 */
+/** 锅巴只允许写入 `getConfigData()` 暴露的配置域。 */
 const CONFIG_NAMES = [
-  'app', 'bilibili', 'cookies', 'douyin', 'kuaishou',
+  'app', 'bilibili', 'cookies', 'douyin', 'facebook', 'hongguo', 'huisen', 'kuaishou',
   'pushlist', 'request', 'upload', 'xiaohongshu'
 ] as const satisfies readonly ConfigName[]
 

@@ -231,10 +231,10 @@ export const GroupStatistics: React.FC<PosterProps<GroupStatisticsData>> = (prop
         <img
           src="https://t.alcy.cc/mp"
           alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-20"
+          className="absolute inset-0 w-full h-full object-cover opacity-50"
           referrerPolicy="no-referrer"
         />
-        <div className="absolute inset-0 bg-background/60" />
+        <div className="absolute inset-0 bg-background/25" />
       </div>
 
       {/* 弥散光背景层 */}

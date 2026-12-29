@@ -257,10 +257,10 @@ export const RuntimeReport: React.FC<PosterProps<RuntimeReportData>> = React.mem
         <img
           src="https://t.alcy.cc/mp"
           alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
           referrerPolicy="no-referrer"
         />
-        <div className="absolute inset-0" style={{ backgroundColor: palette.background, opacity: 0.55 }} />
+        <div className="absolute inset-0" style={{ backgroundColor: palette.background, opacity: 0.35 }} />
       </div>
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div

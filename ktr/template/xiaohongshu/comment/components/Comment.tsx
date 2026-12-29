@@ -250,10 +250,10 @@ export const XiaohongshuComment: React.FC<PosterProps<XiaohongshuCommentData>> =
         <img
           src="https://t.alcy.cc/mp"
           alt=""
-          className="absolute inset-0 w-full h-full object-cover opacity-20"
+          className="absolute inset-0 w-full h-full object-cover opacity-50"
           referrerPolicy="no-referrer"
         />
-        <div className="absolute inset-0 bg-background/60" />
+        <div className="absolute inset-0 bg-background/25" />
       </div>
       <div className="relative z-10">
         <div className="h-30" />

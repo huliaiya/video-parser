@@ -45,10 +45,10 @@ export const FacebookInfo: React.FC<PosterProps<FacebookInfoData>> = React.memo(
         <img
           src="https://t.alcy.cc/mp"
           alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          className="absolute inset-0 h-full w-full object-cover opacity-50"
           referrerPolicy="no-referrer"
         />
-        <div className="absolute inset-0 bg-background/60" />
+        <div className="absolute inset-0 bg-background/25" />
       </div>
       <div className="relative z-10 p-18">
         <div className="flex items-center gap-6">

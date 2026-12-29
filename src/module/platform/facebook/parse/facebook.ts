@@ -208,6 +208,9 @@ export class Facebook extends Base {
         candidates: video.videoUrls,
         resource: `facebook:${video.videoId || data.url}:video`,
         signal
+      }, {
+        // fbcdn 在容器 / 宿主侧直连不通，只能经插件自己的代理下载；把直链交给适配器会 ETIMEDOUT
+        forceLocal: true
       })
       if (sent) producedOutput = true
     }

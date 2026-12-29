@@ -1,11 +1,11 @@
 {
   "version": "0.0.1",
-  "buildTime": "2026-12-29T07:44:55.026Z",
-  "buildTimestamp": 1798530295127,
+  "buildTime": "2026-12-29T08:06:07.906Z",
+  "buildTimestamp": 1798531568032,
   "name": "video-parser",
   "description": "",
   "homepage": "https://github.com/huliaiya/video-parser",
-  "commitHash": "039dbf2ba92bcf4d58bec491f96863f44700e48a",
-  "shortCommitHash": "039dbf2",
+  "commitHash": "74bdf7caaa6a5a38da6bd335aafa008aac5a92b6",
+  "shortCommitHash": "74bdf7c",
   "branch": "master"
 }

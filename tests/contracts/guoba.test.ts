@@ -1167,6 +1167,15 @@ describe('guoba setConfigData', () => {
     expect(result).toMatchObject({ ok: false, message: '保存失败' })
   })
 
+  it('accepts the huisen / hongguo / facebook sections that getConfigData exposes', async () => {
+    const result = await save({ 'huisen.numcomment': 8, hongguo: { switch: true }, 'facebook.switch': false })
+
+    expect(result).toMatchObject({ ok: true, message: '保存成功' })
+    expect(writeCalls).toContainEqual(['modify', 'huisen', 'numcomment', 8])
+    expect(writeCalls).toContainEqual(['ModifyPro', 'hongguo', { switch: true }])
+    expect(writeCalls).toContainEqual(['modify', 'facebook', 'switch', false])
+  })
+
   it('reports failure when Config.ModifyPro rejects a section merge', async () => {
     const result = await save({ app: { videotool: false } }, false)
 
