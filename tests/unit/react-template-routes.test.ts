@@ -50,6 +50,8 @@ const expectedRoutes = [
   'other/version_warning',
   'statistics/global',
   'statistics/group',
+  'tiktok/comment',
+  'tiktok/info',
   'xiaohongshu/comment',
   'xiaohongshu/noteInfo',
   'xiaohongshu/qrcodeImg'
@@ -76,7 +78,7 @@ const discoverTemplateRoutes = (directory: string): string[] => readdirSync(dire
 describe('React template route registry', () => {
   it('freezes the complete upstream route set in deterministic order', () => {
     expect(REACT_TEMPLATE_ROUTES).toEqual(expectedRoutes)
-    expect(REACT_TEMPLATE_ROUTES).toHaveLength(45)
+    expect(REACT_TEMPLATE_ROUTES).toHaveLength(47)
     expect([...REACT_TEMPLATE_ROUTES].sort((left, right) => left.localeCompare(right, 'en')))
       .toEqual(REACT_TEMPLATE_ROUTES)
   })

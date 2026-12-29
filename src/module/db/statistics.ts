@@ -23,7 +23,7 @@ import { resolveMetricBucket } from './metric-buckets'
 import type { ParseMetric, ParseMetricBucketRow } from './metric-buckets'
 import { SqliteDBBase } from './sqlite-base'
 
-const PLATFORMS: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram']
+const PLATFORMS: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok']
 
 /**
  * ParseStatistics 表里给私聊解析占位的 groupId。
@@ -82,6 +82,7 @@ export class StatisticsDBBase extends SqliteDBBase {
         hongguo INTEGER DEFAULT 0,
         facebook INTEGER DEFAULT 0,
         instagram INTEGER DEFAULT 0,
+        tiktok INTEGER DEFAULT 0,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP
       )`,
       `CREATE TABLE IF NOT EXISTS GlobalStatistics (
@@ -187,7 +188,7 @@ export class StatisticsDBBase extends SqliteDBBase {
   async migrateParseHistoryPlatformColumns (): Promise<void> {
     const columns = await this.allQuery<TableColumnInfo>('PRAGMA table_info(ParseHistory)')
     const existing = new Set(columns.map(column => column.name))
-    for (const platform of ['huisen', 'hongguo', 'facebook', 'instagram'] as const) {
+    for (const platform of ['huisen', 'hongguo', 'facebook', 'instagram', 'tiktok'] as const) {
       if (existing.has(platform)) continue
       vpLogger.mark(`[StatisticsDB] 迁移 ParseHistory 表，增加 ${platform} 字段`)
       await this.runQuery(`ALTER TABLE ParseHistory ADD COLUMN ${platform} INTEGER DEFAULT 0`)
@@ -321,7 +322,7 @@ export class StatisticsDBBase extends SqliteDBBase {
     }
 
     await this.runQuery(
-      'INSERT INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, createdAt) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, tiktok, createdAt) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         date,
         platform === 'douyin' ? 1 : 0,
@@ -332,6 +333,7 @@ export class StatisticsDBBase extends SqliteDBBase {
         platform === 'hongguo' ? 1 : 0,
         platform === 'facebook' ? 1 : 0,
         platform === 'instagram' ? 1 : 0,
+        platform === 'tiktok' ? 1 : 0,
         new Date().toISOString()
       ]
     )
@@ -347,7 +349,7 @@ export class StatisticsDBBase extends SqliteDBBase {
       const date = stat.createdAt.split('T')[0] ?? stat.createdAt
       let platforms = dateMap.get(date)
       if (!platforms) {
-        platforms = { douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0 }
+        platforms = { douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0 }
         dateMap.set(date, platforms)
       }
       platforms[stat.platform] += stat.parseCount
@@ -356,7 +358,7 @@ export class StatisticsDBBase extends SqliteDBBase {
     for (const [date, platforms] of dateMap.entries()) {
       const totalParses = PLATFORMS.reduce((sum, platform) => sum + platforms[platform], 0)
       await this.runQuery(
-        'INSERT OR IGNORE INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT OR IGNORE INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, tiktok, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           date,
           totalParses,
@@ -368,6 +370,7 @@ export class StatisticsDBBase extends SqliteDBBase {
           platforms.hongguo,
           platforms.facebook,
           platforms.instagram,
+          platforms.tiktok,
           new Date().toISOString()
         ]
       )
@@ -406,7 +409,8 @@ export class StatisticsDBBase extends SqliteDBBase {
          SUM(CASE WHEN platform = 'huisen' THEN parseCount ELSE 0 END) AS huisen,
          SUM(CASE WHEN platform = 'hongguo' THEN parseCount ELSE 0 END) AS hongguo,
          SUM(CASE WHEN platform = 'facebook' THEN parseCount ELSE 0 END) AS facebook,
-         SUM(CASE WHEN platform = 'instagram' THEN parseCount ELSE 0 END) AS instagram
+         SUM(CASE WHEN platform = 'instagram' THEN parseCount ELSE 0 END) AS instagram,
+         SUM(CASE WHEN platform = 'tiktok' THEN parseCount ELSE 0 END) AS tiktok
        FROM ParseStatistics
        WHERE groupId = ?
        GROUP BY userId
@@ -444,7 +448,8 @@ export class StatisticsDBBase extends SqliteDBBase {
          SUM(CASE WHEN platform = 'huisen' THEN parseCount ELSE 0 END) AS huisen,
          SUM(CASE WHEN platform = 'hongguo' THEN parseCount ELSE 0 END) AS hongguo,
          SUM(CASE WHEN platform = 'facebook' THEN parseCount ELSE 0 END) AS facebook,
-         SUM(CASE WHEN platform = 'instagram' THEN parseCount ELSE 0 END) AS instagram
+         SUM(CASE WHEN platform = 'instagram' THEN parseCount ELSE 0 END) AS instagram,
+         SUM(CASE WHEN platform = 'tiktok' THEN parseCount ELSE 0 END) AS tiktok
        FROM GroupParseHistory
        WHERE groupId != ?
          AND date >= date('now', '-29 days') AND date <= date('now')
@@ -618,7 +623,8 @@ export class StatisticsDBBase extends SqliteDBBase {
         huisen: await this.getPlatformTotalParses('huisen'),
         hongguo: await this.getPlatformTotalParses('hongguo'),
         facebook: await this.getPlatformTotalParses('facebook'),
-        instagram: await this.getPlatformTotalParses('instagram')
+        instagram: await this.getPlatformTotalParses('instagram'),
+        tiktok: await this.getPlatformTotalParses('tiktok')
       }
     }
   }
@@ -769,7 +775,8 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
     huisen: emptyPlatformSummary(),
     hongguo: emptyPlatformSummary(),
     facebook: emptyPlatformSummary(),
-    instagram: emptyPlatformSummary()
+    instagram: emptyPlatformSummary(),
+    tiktok: emptyPlatformSummary()
   } satisfies Record<StatisticsPlatform, MediaMetricsPlatformSummary>
 
   let mediaCount = 0

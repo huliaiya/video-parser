@@ -417,7 +417,8 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
       huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      tiktok: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }
@@ -631,7 +632,8 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
       huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
       facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      tiktok: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }

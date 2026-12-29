@@ -18,7 +18,8 @@ export const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   huisen: '回森',
   hongguo: '红果短剧',
   facebook: 'Facebook',
-  instagram: 'Instagram'
+  instagram: 'Instagram',
+  tiktok: 'TikTok'
 }
 
 /**

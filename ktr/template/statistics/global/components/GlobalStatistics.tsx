@@ -282,6 +282,11 @@ export const GlobalStatistics: React.FC<PosterProps<GlobalStatisticsData>> = (pr
       name: PLATFORM_META.instagram.name,
       logo: platformLogo('instagram', dark),
       color: platformColor('instagram', dark)
+    },
+    tiktok: {
+      name: PLATFORM_META.tiktok.name,
+      logo: platformLogo('tiktok', dark),
+      color: platformColor('tiktok', dark)
     }
   }
 

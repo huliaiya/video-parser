@@ -35,6 +35,7 @@ const getHongguoShareMock = vi.hoisted(() => vi.fn())
 const hongguoActionMock = vi.hoisted(() => vi.fn())
 const facebookActionMock = vi.hoisted(() => vi.fn())
 const instagramActionMock = vi.hoisted(() => vi.fn())
+const tiktokActionMock = vi.hoisted(() => vi.fn())
 const recordParseMock = vi.hoisted(() => vi.fn())
 const recordMediaMetricsMock = vi.hoisted(() => vi.fn())
 const reactionStates = vi.hoisted(() => new Map<string, string[]>())
@@ -62,7 +63,8 @@ const workTypeRefs = vi.hoisted(() => ({
   huisen: undefined as ParseWorkType | undefined,
   hongguo: undefined as ParseWorkType | undefined,
   facebook: undefined as ParseWorkType | undefined,
-  instagram: undefined as ParseWorkType | undefined
+  instagram: undefined as ParseWorkType | undefined,
+  tiktok: undefined as ParseWorkType | undefined
 }))
 
 const config = vi.hoisted(() => ({
@@ -75,6 +77,7 @@ const config = vi.hoisted(() => ({
   hongguo: { switch: true },
   facebook: { switch: true },
   instagram: { switch: true },
+  tiktok: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -204,6 +207,13 @@ vi.mock('../../src/module/platform/instagram/index', () => ({
   GetInstagramLink: (url: string) => ({ outcome: 'succeeded', value: { url } })
 }))
 
+vi.mock('../../src/module/platform/tiktok/index', () => ({
+  TikTok: vi.fn(function () {
+    return { parse: tiktokActionMock, get workType () { return workTypeRefs.tiktok } }
+  }),
+  GetTikTokLink: (url: string) => ({ outcome: 'succeeded', value: { url } })
+}))
+
 Object.assign(globalThis, { plugin: PluginContextDouble as unknown as typeof plugin })
 globalThis.logger = {
   debug: vi.fn(),
@@ -225,7 +235,8 @@ const parserConstructors = {
   huisen: (await import('../../src/module/platform/huisen/index')).HuiSen,
   hongguo: (await import('../../src/module/platform/hongguo/index')).Hongguo,
   facebook: (await import('../../src/module/platform/facebook/index')).Facebook,
-  instagram: (await import('../../src/module/platform/instagram/index')).Instagram
+  instagram: (await import('../../src/module/platform/instagram/index')).Instagram,
+  tiktok: (await import('../../src/module/platform/tiktok/index')).TikTok
 }
 
 const createEvent = (userId: string, groupId = 'group-1') => ({
@@ -302,6 +313,7 @@ beforeEach(() => {
   workTypeRefs.huisen = undefined
   workTypeRefs.hongguo = undefined
   workTypeRefs.facebook = undefined
+  workTypeRefs.tiktok = undefined
   getHuisenIDMock.mockReset()
   huisenActionMock.mockReset()
   getHuisenIDMock.mockResolvedValue(parseSucceeded({ itemId: 'hs-1' }))
@@ -314,6 +326,8 @@ beforeEach(() => {
   facebookActionMock.mockResolvedValue(parseSucceeded())
   instagramActionMock.mockReset()
   instagramActionMock.mockResolvedValue(parseSucceeded())
+  tiktokActionMock.mockReset()
+  tiktokActionMock.mockResolvedValue(parseSucceeded())
   recordLiveRoomMock.mockReset()
   recordLiveRoomMock.mockResolvedValue(true)
   resolveCardTitleMock.mockReset()

@@ -4,7 +4,7 @@ export interface RunResult {
   changes: number
 }
 
-export type StatisticsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram'
+export type StatisticsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok'
 
 /**
  * 解析出来的内容形态。
@@ -54,6 +54,7 @@ export interface ParseHistoryRow {
   hongguo: number
   facebook: number
   instagram: number
+  tiktok: number
   createdAt: string
 }
 
@@ -117,6 +118,7 @@ export interface GroupUserRankingRow {
   hongguo: number
   facebook: number
   instagram: number
+  tiktok: number
 }
 
 export interface GlobalStatisticsRow {

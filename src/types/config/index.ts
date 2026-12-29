@@ -9,6 +9,7 @@ import type { InstagramConfig } from './instagram'
 import type { KuaishouConfig } from './kuaishou'
 import type { PushlistConfig } from './pushlist'
 import type { RequestConfig } from './request'
+import type { TikTokConfig } from './tiktok'
 import type { UploadConfig } from './upload'
 import type { XiaohongshuConfig } from './xiaohongshu'
 
@@ -30,6 +31,7 @@ export type { InstagramConfig } from './instagram'
 export type { KuaishouConfig } from './kuaishou'
 export type { BilibiliPushItem, DouyinPushItem, PushlistConfig } from './pushlist'
 export type { AmagiConfig, ProxyAuth, ProxyConfig, RequestConfig, ResolvedProxy } from './request'
+export type { TikTokConfig } from './tiktok'
 export type { UploadConfig } from './upload'
 export type { XiaohongshuConfig } from './xiaohongshu'
 
@@ -45,6 +47,7 @@ export interface PluginConfigMap {
   hongguo: HongguoConfig
   facebook: FacebookConfig
   instagram: InstagramConfig
+  tiktok: TikTokConfig
   pushlist: PushlistConfig
   request: RequestConfig
   upload: UploadConfig

@@ -43,6 +43,10 @@ export const xiaohongshuCommentLimit = (): number =>
 export const huisenCommentLimit = (): number =>
   resolveCommentLimit(Config.huisen.numcomment, undefined)
 
+/** TikTok 只有 `numcomment` 这一个键，没有要兜的旧键，所以 legacy 位固定给 undefined */
+export const tiktokCommentLimit = (): number =>
+  resolveCommentLimit(Config.tiktok.numcomment, undefined)
+
 /** 缺键回落 2 而不走 resolveCommentLimit 的 5：一级评论响应自带的预览每条最多 2 条，≤2 就不发子评论请求，手删键不该变成每条多打一次接口 */
 export const xiaohongshuSubCommentLimit = (): number =>
   Math.floor(Config.xiaohongshu.subCommentLimit ?? 2)

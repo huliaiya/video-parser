@@ -139,11 +139,17 @@ export const PLATFORM_META: Record<StatisticsPlatform, PlatformMeta> = {
     nameEn: 'Instagram',
     logo: { light: '/image/instagram/logo.svg', dark: '/image/instagram/logo.svg' },
     color: { light: '#e1306c', dark: '#f06292' }
+  },
+  tiktok: {
+    name: 'TikTok',
+    nameEn: 'TikTok',
+    logo: { light: '/image/tiktok/logo.svg', dark: '/image/tiktok/logo.svg' },
+    color: { light: '#fe2c55', dark: '#ff6b8a' }
   }
 }
 
 /** 平台展示顺序，多张图统一用它，避免各图排序不一致 */
-export const PLATFORM_ORDER: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram']
+export const PLATFORM_ORDER: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok']
 
 /** 取平台品牌色 */
 export const platformColor = (platform: StatisticsPlatform, dark: boolean): string => PLATFORM_META[platform].color[dark ? 'dark' : 'light']

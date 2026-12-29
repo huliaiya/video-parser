@@ -60,7 +60,8 @@ export const buildMediaMetricsView = (summary: MediaMetricsSummary): MediaMetric
       huisen: { ...summary.platforms.huisen },
       hongguo: { ...summary.platforms.hongguo },
       facebook: { ...summary.platforms.facebook },
-      instagram: { ...summary.platforms.instagram }
+      instagram: { ...summary.platforms.instagram },
+      tiktok: { ...summary.platforms.tiktok }
     }
   }
 }

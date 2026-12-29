@@ -26,7 +26,7 @@ it('hosts 只声明字符串常量，不留未隔离的依赖或加载期执行'
   const content = await readFile(new URL('../../src/module/platform/link-hosts.ts', import.meta.url), 'utf8')
   const source = ts.createSourceFile('link-hosts.ts', content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
 
-  expect(source.statements).toHaveLength(8)
+  expect(source.statements).toHaveLength(9)
   for (const statement of source.statements) {
     if (!ts.isVariableStatement(statement)) throw new Error('hosts 只能声明常量')
     expect(statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)).toBe(true)
@@ -56,9 +56,10 @@ it('独立导入 hosts 不加载 Config、宿主或网络，也不发请求', as
       'HUISEN_HOST_SUFFIXES',
       'INSTAGRAM_HOST_SUFFIXES',
       'KUAISHOU_HOST_SUFFIXES',
+      'TIKTOK_HOST_SUFFIXES',
       'XIAOHONGSHU_HOST_SUFFIXES'
     ])
-    expect(Object.values(hosts).flat()).toHaveLength(19)
+    expect(Object.values(hosts).flat()).toHaveLength(20)
     expectTypeOf(hosts.DOUYIN_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
     expectTypeOf(hosts.BILIBILI_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
     expectTypeOf(hosts.KUAISHOU_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
@@ -67,6 +68,7 @@ it('独立导入 hosts 不加载 Config、宿主或网络，也不发请求', as
     expectTypeOf(hosts.HONGGUO_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
     expectTypeOf(hosts.FACEBOOK_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
     expectTypeOf(hosts.INSTAGRAM_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
+    expectTypeOf(hosts.TIKTOK_HOST_SUFFIXES).toEqualTypeOf<readonly string[]>()
     expect(dependencyLoads).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()
   } finally {

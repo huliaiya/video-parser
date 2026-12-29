@@ -33,7 +33,8 @@ const summary = (overrides: Partial<MediaMetricsSummary> = {}): MediaMetricsSumm
     huisen: platform(),
     hongguo: platform(),
     facebook: platform(),
-    instagram: platform()
+    instagram: platform(),
+    tiktok: platform()
   },
   ...overrides
 })
@@ -91,7 +92,8 @@ describe('buildMediaMetricsView', () => {
         huisen: platform(),
         hongguo: platform(),
         facebook: platform(),
-        instagram: platform()
+        instagram: platform(),
+        tiktok: platform()
       }
     })
 

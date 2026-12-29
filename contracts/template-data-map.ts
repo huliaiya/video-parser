@@ -54,6 +54,8 @@ import type { VersionWarningData } from '../ktr/template/other/version_warning/c
 import type { GlobalStatisticsData } from '../ktr/template/statistics/global/components/types'
 import type { GroupStatisticsData } from '../ktr/template/statistics/group/components/types'
 import type { PosterContext } from '../ktr/template/types/ctx'
+import type { TikTokCommentData } from '../ktr/template/tiktok/comment/components/types'
+import type { TikTokInfoData } from '../ktr/template/tiktok/info/components/types'
 import type { XiaohongshuCommentData } from '../ktr/template/xiaohongshu/comment/components/types'
 import type { XiaohongshuNoteInfoData } from '../ktr/template/xiaohongshu/noteInfo/components/types'
 import type { XiaohongshuQrcodeImgData } from '../ktr/template/xiaohongshu/qrcodeImg/components/types'
@@ -104,6 +106,8 @@ declare module '@/module/utils/react-template/types' {
     'other/version_warning': VersionWarningData
     'statistics/global': GlobalStatisticsData
     'statistics/group': GroupStatisticsData
+    'tiktok/comment': TikTokCommentData
+    'tiktok/info': TikTokInfoData
     'xiaohongshu/comment': XiaohongshuCommentData
     'xiaohongshu/noteInfo': XiaohongshuNoteInfoData
     'xiaohongshu/qrcodeImg': XiaohongshuQrcodeImgData
@@ -154,6 +158,8 @@ interface TemplateDefinitionMap {
   'other/version_warning': typeof import('../ktr/template/other/version_warning/index').default
   'statistics/global': typeof import('../ktr/template/statistics/global/index').default
   'statistics/group': typeof import('../ktr/template/statistics/group/index').default
+  'tiktok/comment': typeof import('../ktr/template/tiktok/comment/index').default
+  'tiktok/info': typeof import('../ktr/template/tiktok/info/index').default
   'xiaohongshu/comment': typeof import('../ktr/template/xiaohongshu/comment/index').default
   'xiaohongshu/noteInfo': typeof import('../ktr/template/xiaohongshu/noteInfo/index').default
   'xiaohongshu/qrcodeImg': typeof import('../ktr/template/xiaohongshu/qrcodeImg/index').default

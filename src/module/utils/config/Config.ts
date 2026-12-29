@@ -22,6 +22,7 @@ import type {
   PushlistConfig,
   RequestConfig,
   ResolvedProxy,
+  TikTokConfig,
   UploadConfig,
   XiaohongshuConfig
 } from '@/types/config'
@@ -78,6 +79,7 @@ const CONFIG_NAMES: ConfigName[] = [
   'kuaishou',
   'pushlist',
   'request',
+  'tiktok',
   'upload',
   'xiaohongshu'
 ]
@@ -295,6 +297,10 @@ export class Cfg {
 
   get instagram (): InstagramConfig {
     return this.getDefOrConfig('instagram')
+  }
+
+  get tiktok (): TikTokConfig {
+    return this.getDefOrConfig('tiktok')
   }
 
   get request (): RequestConfig {

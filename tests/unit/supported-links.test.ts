@@ -9,7 +9,8 @@ const config = vi.hoisted(() => ({
   huisen: { switch: true as boolean | undefined },
   hongguo: { switch: true as boolean | undefined },
   facebook: { switch: true as boolean | undefined },
-  instagram: { switch: true as boolean | undefined }
+  instagram: { switch: true as boolean | undefined },
+  tiktok: { switch: true as boolean | undefined }
 }))
 
 vi.mock('../../src/module/utils/config/Config', () => ({ default: config }))
@@ -29,7 +30,7 @@ import {
   FACEBOOK_HOST_SUFFIXES,
   HONGGUO_HOST_SUFFIXES,
   HUISEN_HOST_SUFFIXES,
-  INSTAGRAM_HOST_SUFFIXES,
+  INSTAGRAM_HOST_SUFFIXES, TIKTOK_HOST_SUFFIXES,
   KUAISHOU_HOST_SUFFIXES,
   XIAOHONGSHU_HOST_SUFFIXES
 } from '@/module/platform/link-hosts'
@@ -42,7 +43,8 @@ const allPlatforms = new Set<SupportedPlatform>([
   'huisen',
   'hongguo',
   'facebook',
-  'instagram'
+  'instagram',
+  'tiktok'
 ])
 
 describe('supported links', () => {
@@ -56,6 +58,7 @@ describe('supported links', () => {
     config.hongguo.switch = true
     config.facebook.switch = true
     config.instagram.switch = true
+    config.tiktok.switch = true
   })
 
   it.each([
@@ -80,7 +83,10 @@ describe('supported links', () => {
     ['facebook', 'https://www.facebook.com/watch?v=1139750258421213'],
     ['instagram', 'https://www.instagram.com/share/GIcak_T_X'],
     ['instagram', 'https://www.instagram.com/reel/DhgNl4-JP9-/'],
-    ['instagram', 'https://instagr.am/p/abc123/']
+    ['instagram', 'https://instagr.am/p/abc123/'],
+    ['tiktok', 'https://www.tiktok.com/t/ZPFnMJFnE/'],
+    ['tiktok', 'https://www.tiktok.com/@power306787878/video/7716064655793261845'],
+    ['tiktok', 'https://vm.tiktok.com/ZM8abc123/']
   ] as const)('classifies %s target %s', (platform, link) => {
     expect(classifySupportedLink(link, allPlatforms)).toBe(platform)
   })
@@ -206,9 +212,10 @@ describe('supported links', () => {
       'huisen',
       'hongguo',
       'facebook',
-      'instagram'
+      'instagram',
+      'tiktok'
     ])
-    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, FACEBOOK_HOST_SUFFIXES, INSTAGRAM_HOST_SUFFIXES]
+    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, FACEBOOK_HOST_SUFFIXES, INSTAGRAM_HOST_SUFFIXES, TIKTOK_HOST_SUFFIXES]
     expect(hostSources).toStrictEqual([
       ['douyin.com', 'iesdouyin.com', 'webcast.amemv.com', 'aweme.snssdk.com'],
       ['bilibili.com', 'b23.tv', 'bili2233.cn'],
@@ -217,7 +224,8 @@ describe('supported links', () => {
       ['viviv.com', 'getkwai.com'],
       ['novelquickapp.com'],
       ['facebook.com', 'fb.watch', 'fb.com'],
-      ['instagram.com', 'instagr.am']
+      ['instagram.com', 'instagr.am'],
+      ['tiktok.com']
     ])
     SUPPORTED_PLATFORM_REGISTRY.forEach((item, index) => {
       expect(item.hosts, item.platform).toBe(hostSources[index])

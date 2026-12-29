@@ -122,6 +122,11 @@ vi.mock('../../src/module/platform/instagram/index', () => ({
   Instagram: class {}
 }))
 
+vi.mock('../../src/module/platform/tiktok/index', () => ({
+  GetTikTokLink: vi.fn(),
+  TikTok: class {}
+}))
+
 vi.mock('../../src/module/utils/media/UploadRecord', () => ({ default: vi.fn() }))
 vi.mock('../../src/module/utils/host/upload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/module/utils/host/upload')>()),
