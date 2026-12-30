@@ -14,8 +14,6 @@ amagi/node_modules/*
 # tests/ 不在 package.json 的 files 里，所以不会进 preview / master 发布分支。
 test/
 .eslintrc
-/lib/
-/webadapter/vp.html
 /.generated/
 /.artifacts/
 /.ktr/
