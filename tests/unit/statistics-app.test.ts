@@ -84,7 +84,10 @@ const emptyMedia = (): MediaMetricsSummary => ({
     hongguo: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
     facebook: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
     instagram: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    tiktok: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+    tiktok: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    youtube: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    xiaoheihe: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    netease: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
   }
 })
 
@@ -180,8 +183,8 @@ describe('群统计 handler', () => {
       { platform: 'douyin', userId: 'a', parseCount: 1 }
     ])
     doubles.db.getGroupUserRanking.mockResolvedValue([
-      { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0 },
-      { userId: 'b', totalParses: 1, douyin: 0, bilibili: 1, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0 }
+      { userId: 'a', totalParses: 1, douyin: 1, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0, youtube: 0, xiaoheihe: 0, netease: 0 },
+      { userId: 'b', totalParses: 1, douyin: 0, bilibili: 1, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0, youtube: 0, xiaoheihe: 0, netease: 0 }
     ])
     const payload = await runGroup()
     expect(payload.topUsers).toEqual([
@@ -227,7 +230,10 @@ describe('群统计 handler', () => {
       hongguo: 0,
       facebook: 0,
       instagram: 0,
-      tiktok: 0
+      tiktok: 0,
+      youtube: 0,
+      xiaoheihe: 0,
+      netease: 0
     }))
     doubles.db.getGroupUserRanking.mockResolvedValue(sqlRows)
     const payload = await runGroup()
@@ -454,6 +460,7 @@ describe('全局统计 handler', () => {
     })
     media.platforms.douyin = {
       mediaCount: 1,
+      imageCount: 0,
       totalDurationMs: 30_000,
       durationSamples: 1,
       totalBytes: 0

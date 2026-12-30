@@ -8,6 +8,7 @@
 import http from 'node:http'
 import https from 'node:https'
 import tls from 'node:tls'
+import type { Duplex } from 'node:stream'
 import type { AxiosProxyConfig } from 'axios'
 import type { ResolvedProxy } from '@/types/config'
 
@@ -32,7 +33,7 @@ export const createConnectTunnelAgent = (proxy: AxiosProxyConfig): https.Agent =
   const authorization = proxyAuthHeader(proxy)
 
   return new class ConnectTunnelAgent extends https.Agent {
-    createConnection (options: tls.ConnectionOptions, callback?: (err: Error | null, socket: tls.TLSSocket) => void): undefined {
+    createConnection (options: tls.ConnectionOptions, callback?: (err: Error | null, stream: Duplex) => void): undefined {
       const host = String(options.host ?? options.servername ?? '')
       const port = Number(options.port ?? 443)
       const authority = `${host}:${port}`
@@ -50,7 +51,7 @@ export const createConnectTunnelAgent = (proxy: AxiosProxyConfig): https.Agent =
       request.once('connect', (response, socket) => {
         if (response.statusCode !== 200) {
           socket.destroy()
-          callback?.(new Error(`代理 CONNECT 失败: HTTP ${response.statusCode ?? '未知'}`), undefined as unknown as tls.TLSSocket)
+          callback?.(new Error(`代理 CONNECT 失败: HTTP ${response.statusCode ?? '未知'}`), undefined as never)
           return
         }
         const tlsSocket = tls.connect({
@@ -61,7 +62,7 @@ export const createConnectTunnelAgent = (proxy: AxiosProxyConfig): https.Agent =
         }, () => callback?.(null, tlsSocket))
         tlsSocket.once('error', error => callback?.(error, tlsSocket))
       })
-      request.once('error', error => callback?.(error, undefined as unknown as tls.TLSSocket))
+      request.once('error', error => callback?.(error, undefined as never))
       request.end()
       return undefined
     }

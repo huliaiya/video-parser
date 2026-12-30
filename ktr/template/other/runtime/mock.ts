@@ -194,7 +194,7 @@ export const runtimeLongValues: RuntimeReportData = {
   ...runtimeStable,
   identity: {
     ...runtimeStable.identity,
-    pluginVersion: '0.0.1',
+    pluginVersion: '2.41.0-dev.20261025.1a2b',
     karinVersion: 'TRSS-Yunzai 3.1.6-beta.20261025',
     releaseType: 'Dev'
   },

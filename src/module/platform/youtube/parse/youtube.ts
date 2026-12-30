@@ -169,8 +169,6 @@ export const fetchYouTubeImageAsDataUrl = async (url: string): Promise<string> =
     })
     const buffer = await network.getData<ArrayBuffer>()
     if (!(buffer instanceof ArrayBuffer) || buffer.byteLength === 0 || buffer.byteLength > YOUTUBE_IMAGE_MAX_BYTES) return ''
-    const contentType = ''
-    void contentType
     const bytes = Buffer.from(buffer)
     const mime = bytes[0] === 0x89 && bytes[1] === 0x50 ? 'image/png' : 'image/jpeg'
     return `data:${mime};base64,${bytes.toString('base64')}`
@@ -185,7 +183,7 @@ export class YouTube extends Base {
   workType?: ParseWorkType
 
   async parse (data: YouTubeIdData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.youtube.tip) && await this.e!.reply!('检测到 YouTube 链接，开始解析')
+    if (Config.app.parseTip || Config.youtube.tip) await this.e!.reply!('检测到 YouTube 链接，开始解析')
 
     const video = await fetchYouTubeVideo(data.videoId)
     if (!video) {

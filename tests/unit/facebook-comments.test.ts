@@ -4,7 +4,6 @@ const requestMock = vi.hoisted(() => vi.fn())
 
 vi.mock('../../src/module/utils/Network/index', () => ({
   Networks: class {
-    constructor (_options: unknown) {}
     request = requestMock
   }
 }))

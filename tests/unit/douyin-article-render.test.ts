@@ -137,13 +137,14 @@ describe('SYNC-03 抖音文章 Markdown Apple emoji 与纯 UI 契约', () => {
     expect(html).not.toContain('.heif')
   })
 
-  it('S10: appleEmojiAssetPlugin 仅在 serve 模式挂载，build 模式插件列表为空', () => {
+  it('S10: appleEmojiAssetPlugin 仅在 serve 模式挂载，build 模式只挂转义 U+FFFD 的插件', () => {
     const viteFactory = templateConfig.vite as (env: { command: 'serve' | 'build' }) => { plugins?: Array<{ name?: string }> }
     const servePlugins = viteFactory({ command: 'serve' }).plugins ?? []
     const buildPlugins = viteFactory({ command: 'build' }).plugins ?? []
 
     expect(servePlugins.map((plugin) => plugin.name)).toContain('vp-apple-emoji-assets-plugin')
-    expect(buildPlugins).toHaveLength(0)
+    expect(buildPlugins.map((plugin) => plugin.name)).not.toContain('vp-apple-emoji-assets-plugin')
+    expect(buildPlugins.map((plugin) => plugin.name)).toEqual(['vp-escape-replacement-char'])
   })
 
   it('S11: coverColor 缺省回退 var(--background)，传入时透传至布局与渐进过渡', async () => {

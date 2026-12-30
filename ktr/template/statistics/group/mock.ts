@@ -216,6 +216,7 @@ export const groupFull: GroupStatisticsData = {
     mediaCount: 3281,
     videoCount: 2258,
     audioCount: 44,
+    imageCount: 0,
     // 67_368_000 + 32_108_000，快手/小红书两边都是 0
     totalDurationMs: 99_476_000,
     // 97_604_000 + 1_872_000 == totalDurationMs
@@ -235,6 +236,7 @@ export const groupFull: GroupStatisticsData = {
     platforms: {
       douyin: {
         mediaCount: 1782,
+        imageCount: 0,
         totalDurationMs: 67_368_000,
         // 1782 条里 178 条是图文作品，没有时长；分母只算真拿到时长的那 1604 条
         durationSamples: 1604,
@@ -246,6 +248,7 @@ export const groupFull: GroupStatisticsData = {
       },
       bilibili: {
         mediaCount: 698,
+        imageCount: 0,
         totalDurationMs: 32_108_000,
         durationSamples: 698,
         // 32_108_000 / 698，整除
@@ -257,6 +260,7 @@ export const groupFull: GroupStatisticsData = {
       // 快手、小红书当前的解析路径拿不到时长字段，averageDurationMs / maxDurationMs 必须整个缺省、不能写 0：模板按 undefined 决定那两格渲不渲染，补个 0 会被读成「解析出了空视频」
       kuaishou: {
         mediaCount: 214,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         // 322MB / 214 条 ≈ 1.5MB 每条
@@ -264,6 +268,7 @@ export const groupFull: GroupStatisticsData = {
       },
       xiaohongshu: {
         mediaCount: 587,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         // 774MB / 587 条 ≈ 1.32MB 每条，图文为主所以单条比快手小
@@ -272,30 +277,56 @@ export const groupFull: GroupStatisticsData = {
       // 回森、红果、Facebook 当前的解析路径还没上报媒体度量，条目保留但全 0，平均值必须缺省
       huisen: {
         mediaCount: 0,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         totalBytes: 0
       },
       hongguo: {
         mediaCount: 0,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         totalBytes: 0
       },
       facebook: {
         mediaCount: 0,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         totalBytes: 0
       },
       instagram: {
         mediaCount: 0,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         totalBytes: 0
       },
       tiktok: {
         mediaCount: 0,
+        imageCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
+      },
+      youtube: {
+        mediaCount: 0,
+        imageCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
+      },
+      xiaoheihe: {
+        mediaCount: 0,
+        imageCount: 0,
+        totalDurationMs: 0,
+        durationSamples: 0,
+        totalBytes: 0
+      },
+      netease: {
+        mediaCount: 0,
+        imageCount: 0,
         totalDurationMs: 0,
         durationSamples: 0,
         totalBytes: 0

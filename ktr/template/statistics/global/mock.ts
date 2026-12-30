@@ -379,6 +379,7 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
     mediaCount: 4359,
     videoCount: 3648,
     audioCount: 36,
+    imageCount: 0,
     // == platforms 各项之和，也 == videoDurationMs + audioDurationMs
     totalDurationMs: 493_531_500,
     videoDurationMs: 485_791_500,
@@ -396,6 +397,7 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
     platforms: {
       douyin: {
         mediaCount: 2410,
+        imageCount: 0,
         totalDurationMs: 87_125_500,
         durationSamples: 2263,
         averageDurationMs: 38_500,
@@ -404,6 +406,7 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
       },
       bilibili: {
         mediaCount: 1432,
+        imageCount: 0,
         totalDurationMs: 406_406_000,
         durationSamples: 1421,
         averageDurationMs: 286_000,
@@ -411,14 +414,17 @@ export const statisticsGlobalBasic: GlobalStatisticsData = {
         totalBytes: 61_340_000_000
       },
       // 快手、小红书当前的解析路径拿不到时长字段，averageDurationMs / maxDurationMs 必须整个缺省、不能写 0：模板按 undefined 决定那两格渲不渲染，补个 0 会被读成「解析出了空视频」
-      kuaishou: { mediaCount: 205, totalDurationMs: 0, durationSamples: 0, totalBytes: 1_640_000_000 },
-      xiaohongshu: { mediaCount: 312, totalDurationMs: 0, durationSamples: 0, totalBytes: 942_000_000 },
+      kuaishou: { mediaCount: 205, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 1_640_000_000 },
+      xiaohongshu: { mediaCount: 312, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 942_000_000 },
       // 回森、红果、Facebook 当前的解析路径还没上报媒体度量，条目保留但全 0，平均值必须缺省
-      huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      tiktok: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      huisen: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      hongguo: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      facebook: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      instagram: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      tiktok: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      youtube: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      xiaoheihe: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      netease: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }
@@ -593,6 +599,7 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
     mediaCount: 89_322_781,
     videoCount: 82_418_663,
     audioCount: 604_118,
+    imageCount: 0,
     // == platforms 之和，也 == videoDurationMs + audioDurationMs
     totalDurationMs: 7_087_891_911_000,
     videoDurationMs: 6_979_150_671_000,
@@ -610,6 +617,7 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
     platforms: {
       douyin: {
         mediaCount: 74_118_663,
+        imageCount: 0,
         // 68_204_118 × 42_000，整除
         totalDurationMs: 2_864_572_956_000,
         durationSamples: 68_204_118,
@@ -619,6 +627,7 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
       },
       bilibili: {
         mediaCount: 15_204_118,
+        imageCount: 0,
         // 14_818_663 × 285_000，整除
         totalDurationMs: 4_223_318_955_000,
         durationSamples: 14_818_663,
@@ -627,13 +636,16 @@ export const statisticsGlobalLongText: GlobalStatisticsData = {
         totalBytes: 1_884_663_118_442
       },
       // 这五个平台一条都没解析过，全 0；平均值同样必须缺省而不是 0
-      kuaishou: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-      tiktok: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+      kuaishou: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      xiaohongshu: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      huisen: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      hongguo: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      facebook: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      instagram: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      tiktok: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      youtube: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      xiaoheihe: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+      netease: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
     }
   }
 }

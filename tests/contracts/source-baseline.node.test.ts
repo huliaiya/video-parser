@@ -29,10 +29,14 @@ const expectedConfigFiles = [
   'huisen.yaml',
   'instagram.yaml',
   'kuaishou.yaml',
+  'netease.yaml',
   'pushlist.yaml',
   'request.yaml',
+  'tiktok.yaml',
   'upload.yaml',
-  'xiaohongshu.yaml'
+  'xiaoheihe.yaml',
+  'xiaohongshu.yaml',
+  'youtube.yaml'
 ]
 
 test('apps source matches the frozen filename and export baseline', () => {

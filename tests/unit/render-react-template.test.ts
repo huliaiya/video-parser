@@ -118,7 +118,7 @@ describe('Render React template routing', () => {
       params,
       expect.objectContaining({
         scale: 1,
-        theme: { mode: 'dark' },
+        theme: { mode: 'light' },
         // 页脚版本信息一律注入，没有开关能关掉它（上游 ac96199）。
         // pluginName 是写死的显示名 `vp`，与下面截图路由里的目录名 `video-parser` 故意不同：
         // 一个是印在图上的品牌，一个是真实安装目录，用户改了目录名不该改掉每张图的页脚。

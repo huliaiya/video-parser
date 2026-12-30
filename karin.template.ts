@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -110,6 +110,22 @@ const fontLinkPlugin = () => ({
   }))
 })
 
+/**
+ * 上游 micromark 用 "\uFFFD" 字面量表示字符引用的替换符，打包器把它写成真正的 U+FFFD 字符。
+ * 契约测试按 U+FFFD 判断中文是否被流式分块写坏，所以产物里改回转义序列，运行时值不变。
+ */
+const escapeReplacementCharPlugin = () => ({
+  name: 'vp-escape-replacement-char',
+  writeBundle: options => {
+    const file = join(options.dir ?? 'lib/react-template', 'index.mjs')
+    if (!existsSync(file)) return
+    const code = readFileSync(file, 'utf8')
+    const replacement = String.fromCodePoint(0xfffd)
+    if (!code.includes(replacement)) return
+    writeFileSync(file, code.replaceAll(replacement, '\\uFFFD'), 'utf8')
+  }
+})
+
 export default defineConfig({
   dir: {
     template: 'ktr/template',
@@ -141,7 +157,7 @@ export default defineConfig({
   // 测试 tsconfig 把本包映射到恒等替身 defineConfig，回调拿不到上下文类型，只能显式标注
   vite: ({ command }: { command: 'serve' | 'build' }): UserConfig => ({
     // 只有面板预览需要注入 link / 开代理端点；build 走 SSR，样式表由渲染时的 extraStylePaths 读进来
-    plugins: command === 'serve' ? [avatarProxyPlugin(), fontLinkPlugin(), appleEmojiAssetPlugin()] : [],
+    plugins: command === 'serve' ? [avatarProxyPlugin(), fontLinkPlugin(), appleEmojiAssetPlugin()] : [escapeReplacementCharPlugin()],
     build: {
       rollupOptions: {
         // ktr 独立构建不挂 plugin-react，它自带的 "use client" 静音器不在场；lucide / heroui 每个模块报一条，约 900 行盖住真告警

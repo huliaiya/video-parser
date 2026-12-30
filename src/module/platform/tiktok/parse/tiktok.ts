@@ -436,7 +436,7 @@ export class TikTok extends Base {
   workType?: ParseWorkType
 
   async parse (data: TikTokLinkData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.tiktok.tip) && await this.e!.reply!('检测到 TikTok 链接，开始解析')
+    if (Config.app.parseTip || Config.tiktok.tip) await this.e!.reply!('检测到 TikTok 链接，开始解析')
 
     const fetched = await fetchTikTokVideo(data.url)
     if (!fetched) {

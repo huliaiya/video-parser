@@ -105,7 +105,7 @@ export class Netease extends Base {
   workType?: ParseWorkType
 
   async parse (data: NeteaseLinkData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.netease.tip) && await this.e!.reply!('检测到网易云音乐链接，开始解析')
+    if (Config.app.parseTip || Config.netease.tip) await this.e!.reply!('检测到网易云音乐链接，开始解析')
 
     const song = await fetchNeteaseSong(data.songId)
     if (!song) {

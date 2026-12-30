@@ -165,7 +165,7 @@ export class XiaoHeiHe extends Base {
   workType?: ParseWorkType
 
   async parse (data: XiaoHeiHeIdData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.xiaoheihe.tip) && await this.e!.reply!('检测到小黑盒链接，开始解析')
+    if (Config.app.parseTip || Config.xiaoheihe.tip) await this.e!.reply!('检测到小黑盒链接，开始解析')
 
     let post: XiaoHeiHePost | undefined
     try {

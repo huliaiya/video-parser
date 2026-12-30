@@ -111,6 +111,7 @@ describe('buildMediaMetricsView', () => {
       mediaCount: 5,
       videoCount: 4,
       audioCount: 1,
+      imageCount: 0,
       totalDurationMs: 90_000,
       videoDurationMs: 80_000,
       audioDurationMs: 10_000,

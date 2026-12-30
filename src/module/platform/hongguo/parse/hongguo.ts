@@ -102,7 +102,7 @@ export class Hongguo extends Base {
   workType?: ParseWorkType
 
   async parse (data: HongguoShareData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.hongguo.tip) && await this.e!.reply!('检测到红果短剧链接，开始解析')
+    if (Config.app.parseTip || Config.hongguo.tip) await this.e!.reply!('检测到红果短剧链接，开始解析')
 
     const series = normalizeHongguoSeries(data)
     if (!series.title && !series.playUrl) {

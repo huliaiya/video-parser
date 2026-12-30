@@ -218,7 +218,7 @@ const PLATFORM_ROOT_IMPORT_MESSAGE = '平台根目录只有 index.ts 可以导�
  * 还是根目录文件，只能靠名单。oxlint 侧必须有一份逐字相同的副本（那边运行时没有下面这道自检，
  * 两份名单由 migration-tooling 契约逐条比对）。
  */
-const PLATFORMS_WITH_BARREL = ['bilibili', 'douyin', 'facebook', 'hongguo', 'huisen', 'instagram', 'kuaishou', 'tiktok', 'xiaohongshu']
+const PLATFORMS_WITH_BARREL = ['bilibili', 'douyin', 'facebook', 'hongguo', 'huisen', 'instagram', 'kuaishou', 'netease', 'tiktok', 'xiaoheihe', 'xiaohongshu', 'youtube']
 
 /**
  * 校验上面那份名单与磁盘上真有 index.ts 的平台目录一致，不一致就让 lint 直接崩。

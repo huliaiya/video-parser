@@ -50,8 +50,8 @@ const MEDIA = {
 
 const SAMPLE_HTML = `<!doctype html><html><head><title>Instagram</title></head><body>
 <script type="application/json" data-sjs>${JSON.stringify({
-  require: [[['x', 'y', { __bbox: { result: { data: { xig_polaris_media: MEDIA } } } }]]]
-})}</script>
+    require: [[['x', 'y', { __bbox: { result: { data: { xig_polaris_media: MEDIA } } } }]]]
+  })}</script>
 </body></html>`
 
 describe('normalizeInstagramPost', () => {

@@ -79,7 +79,7 @@ export class HuiSen extends Base {
   workType?: ParseWorkType
 
   async parse (data: HuisenIdData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.huisen.tip) && await this.e!.reply!('检测到回森链接，开始解析')
+    if (Config.app.parseTip || Config.huisen.tip) await this.e!.reply!('检测到回森链接，开始解析')
 
     const feed = await fetchHuisenFeed(data.itemId, data.st)
     if (!feed) {

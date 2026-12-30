@@ -69,11 +69,6 @@ const matchNumber = (source: string, key: string): number => {
   return matched?.[1] ? Number(matched[1]) : 0
 }
 
-const matchString = (source: string, key: string): string => {
-  const matched = source.match(new RegExp(`${key}:"([^"]*)"`))
-  return matched?.[1] ? decodeHtml(matched[1]) : ''
-}
-
 /**
  * 从分享页 HTML 里抽视频直链（按码率从高到低）
  * @param html 页面 HTML
@@ -163,7 +158,7 @@ export class Facebook extends Base {
   workType?: ParseWorkType
 
   async parse (data: FacebookLinkData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.facebook.tip) && await this.e!.reply!('检测到 Facebook 链接，开始解析')
+    if (Config.app.parseTip || Config.facebook.tip) await this.e!.reply!('检测到 Facebook 链接，开始解析')
 
     const video = await fetchFacebookVideo(data.url)
     if (!video) {

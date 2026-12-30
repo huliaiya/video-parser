@@ -287,7 +287,7 @@ describe('generateDouyinASS', () => {
 
     expect(screenshotMock).not.toHaveBeenCalled()
     expect(screenshotFileMock).toHaveBeenCalledWith(
-      'kkkkkk-10086/douyin/danmaku-strip',
+      'video-parser/douyin/danmaku-strip',
       expect.stringMatching(/douyin_danmaku_.*\.html$/),
       expect.objectContaining({
         saveId: expect.stringMatching(/^douyin_danmaku_.*$/),
@@ -952,11 +952,11 @@ describe('CE01-T05 / HV09 受管弹幕临时目录与生命周期持责', () => 
       expect([...suffixes].sort()).toEqual(['.ass', '.filter_complex.txt', '.html', '.png'])
 
       const workspaceDir = dirname(managedVideoDir)
-      const metadata = JSON.parse(await readFile(join(workspaceDir, '.kkk-cache.json'), 'utf8')) as { workspaceNonce: string }
+      const metadata = JSON.parse(await readFile(join(workspaceDir, '.vp-cache.json'), 'utf8')) as { workspaceNonce: string }
       const [leaseName] = await readdir(join(workspaceDir, '.leases'))
       expect(leaseName).toBeDefined()
       const lease = JSON.parse(await readFile(join(workspaceDir, '.leases', leaseName!), 'utf8')) as { nonce: string }
-      const donePath = join(dirname(workspaceDir), '.kkkkkk-10086-control', metadata.workspaceNonce, 'done', leaseName!)
+      const donePath = join(dirname(workspaceDir), '.video-parser-control', metadata.workspaceNonce, 'done', leaseName!)
       expect(lifecycle.responsibilities.get(lease.nonce)).toMatchObject({ state: 'active' })
       await expect(access(donePath)).rejects.toMatchObject({ code: 'ENOENT' })
 

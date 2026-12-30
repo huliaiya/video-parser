@@ -218,7 +218,7 @@ export class Instagram extends Base {
   workType?: ParseWorkType
 
   async parse (data: InstagramLinkData, context?: ParseExecutionContext): Promise<ParseAttempt> {
-    ;(Config.app.parseTip || Config.instagram.tip) && await this.e!.reply!('检测到 Instagram 链接，开始解析')
+    if (Config.app.parseTip || Config.instagram.tip) await this.e!.reply!('检测到 Instagram 链接，开始解析')
 
     const video = await fetchInstagramVideo(data.url)
     if (!video) {

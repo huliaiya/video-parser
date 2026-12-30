@@ -445,6 +445,7 @@ test('GIF 二进制数据与含 NUL 的文本分别检查', () => {
  */
 const NUL_BEARING_TEXT_FILES = [
   'src/module/utils/Network/api-cache.ts',
+  'lib/module/utils/Network/api-cache.js',
   'tests/unit/douyin-danmaku.test.ts'
 ]
 

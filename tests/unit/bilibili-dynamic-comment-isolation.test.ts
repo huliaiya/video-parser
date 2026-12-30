@@ -5,6 +5,7 @@ import { setImmediate as nextTurn } from 'node:timers/promises'
 import axios from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadRealAmagiEnums } from '../helpers/amagi-enums'
+import { AmagiError } from '../../src/module/utils/amagi/soft-error'
 import type { ParseExecutionContext } from '../../src/module/utils/parse/ParseScheduler'
 
 const videoWaitSpy = vi.hoisted(() => vi.fn())
@@ -115,6 +116,7 @@ vi.mock('../../src/module/utils/media/image-helper', () => ({ processImageUrl: m
 
 vi.mock('../../src/module/utils/amagi/amagi-client', () => ({
   loadAmagiEnums: loadRealAmagiEnums,
+  AmagiError,
   bilibiliFetcher: new Proxy({}, {
     get: (_target, prop) => {
       throw new Error(`不该读模块级 bilibiliFetcher.${String(prop)}，取数应走 this.amagi.bilibili`)
