@@ -167,7 +167,10 @@ describe('StatisticsDBBase', () => {
         hongguo: 0,
         facebook: 0,
         instagram: 0,
-        tiktok: 0
+        tiktok: 0,
+        youtube: 0,
+        xiaoheihe: 0,
+        netease: 0
       }
     })
   })

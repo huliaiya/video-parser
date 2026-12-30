@@ -22,3 +22,12 @@ export const INSTAGRAM_HOST_SUFFIXES: readonly string[] = ['instagram.com', 'ins
 
 /** TikTok 入口与注册表共用，避免入口为取 hosts 引入 Config。 */
 export const TIKTOK_HOST_SUFFIXES: readonly string[] = ['tiktok.com']
+
+/** YouTube 入口与注册表共用，避免入口为取 hosts 引入 Config。 */
+export const YOUTUBE_HOST_SUFFIXES: readonly string[] = ['youtube.com', 'youtu.be', 'music.youtube.com', 'm.youtube.com']
+
+/** 小黑盒入口与注册表共用 */
+export const XIAOHEIHE_HOST_SUFFIXES: readonly string[] = ['xiaoheihe.cn']
+
+/** 网易云音乐入口与注册表共用 */
+export const NETEASE_HOST_SUFFIXES: readonly string[] = ['music.163.com', 'y.163.com', '163cn.tv']

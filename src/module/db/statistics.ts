@@ -23,7 +23,7 @@ import { resolveMetricBucket } from './metric-buckets'
 import type { ParseMetric, ParseMetricBucketRow } from './metric-buckets'
 import { SqliteDBBase } from './sqlite-base'
 
-const PLATFORMS: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok']
+const PLATFORMS: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok', 'youtube', 'xiaoheihe', 'netease']
 
 /**
  * ParseStatistics 表里给私聊解析占位的 groupId。
@@ -83,6 +83,9 @@ export class StatisticsDBBase extends SqliteDBBase {
         facebook INTEGER DEFAULT 0,
         instagram INTEGER DEFAULT 0,
         tiktok INTEGER DEFAULT 0,
+        youtube INTEGER DEFAULT 0,
+        xiaoheihe INTEGER DEFAULT 0,
+        netease INTEGER DEFAULT 0,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP
       )`,
       `CREATE TABLE IF NOT EXISTS GlobalStatistics (
@@ -113,6 +116,7 @@ export class StatisticsDBBase extends SqliteDBBase {
         mediaCount INTEGER DEFAULT 0,
         videoCount INTEGER DEFAULT 0,
         audioCount INTEGER DEFAULT 0,
+        imageCount INTEGER DEFAULT 0,
         videoDurationMs INTEGER DEFAULT 0,
         audioDurationMs INTEGER DEFAULT 0,
         durationSamples INTEGER DEFAULT 0,
@@ -177,6 +181,19 @@ export class StatisticsDBBase extends SqliteDBBase {
       await this.runQuery(query)
     }
     await this.migrateParseHistoryPlatformColumns()
+    await this.migrateMediaMetricsImageColumn()
+  }
+
+  /**
+   * 给旧库的 MediaMetrics 表补上 imageCount 列。
+   * `CREATE TABLE IF NOT EXISTS` 不会改动已存在的表，老库升级后缺这一列，写入会直接报 no such column。
+   */
+  private async migrateMediaMetricsImageColumn (): Promise<void> {
+    const columns = await this.allQuery<TableColumnInfo>('PRAGMA table_info(MediaMetrics)')
+    const existing = new Set(columns.map(column => column.name))
+    if (existing.has('imageCount')) return
+    vpLogger.mark('[StatisticsDB] 迁移 MediaMetrics 表，增加 imageCount 字段')
+    await this.runQuery('ALTER TABLE MediaMetrics ADD COLUMN imageCount INTEGER DEFAULT 0')
   }
 
   /**
@@ -188,7 +205,7 @@ export class StatisticsDBBase extends SqliteDBBase {
   async migrateParseHistoryPlatformColumns (): Promise<void> {
     const columns = await this.allQuery<TableColumnInfo>('PRAGMA table_info(ParseHistory)')
     const existing = new Set(columns.map(column => column.name))
-    for (const platform of ['huisen', 'hongguo', 'facebook', 'instagram', 'tiktok'] as const) {
+    for (const platform of ['huisen', 'hongguo', 'facebook', 'instagram', 'tiktok', 'youtube', 'xiaoheihe', 'netease'] as const) {
       if (existing.has(platform)) continue
       vpLogger.mark(`[StatisticsDB] 迁移 ParseHistory 表，增加 ${platform} 字段`)
       await this.runQuery(`ALTER TABLE ParseHistory ADD COLUMN ${platform} INTEGER DEFAULT 0`)
@@ -322,7 +339,7 @@ export class StatisticsDBBase extends SqliteDBBase {
     }
 
     await this.runQuery(
-      'INSERT INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, tiktok, createdAt) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, tiktok, youtube, xiaoheihe, netease, createdAt) VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         date,
         platform === 'douyin' ? 1 : 0,
@@ -334,6 +351,9 @@ export class StatisticsDBBase extends SqliteDBBase {
         platform === 'facebook' ? 1 : 0,
         platform === 'instagram' ? 1 : 0,
         platform === 'tiktok' ? 1 : 0,
+        platform === 'youtube' ? 1 : 0,
+        platform === 'xiaoheihe' ? 1 : 0,
+        platform === 'netease' ? 1 : 0,
         new Date().toISOString()
       ]
     )
@@ -349,7 +369,7 @@ export class StatisticsDBBase extends SqliteDBBase {
       const date = stat.createdAt.split('T')[0] ?? stat.createdAt
       let platforms = dateMap.get(date)
       if (!platforms) {
-        platforms = { douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0 }
+        platforms = { douyin: 0, bilibili: 0, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0, youtube: 0, xiaoheihe: 0, netease: 0 }
         dateMap.set(date, platforms)
       }
       platforms[stat.platform] += stat.parseCount
@@ -358,7 +378,7 @@ export class StatisticsDBBase extends SqliteDBBase {
     for (const [date, platforms] of dateMap.entries()) {
       const totalParses = PLATFORMS.reduce((sum, platform) => sum + platforms[platform], 0)
       await this.runQuery(
-        'INSERT OR IGNORE INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, tiktok, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT OR IGNORE INTO ParseHistory (date, totalParses, douyin, bilibili, kuaishou, xiaohongshu, huisen, hongguo, facebook, instagram, tiktok, youtube, xiaoheihe, netease, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           date,
           totalParses,
@@ -371,6 +391,9 @@ export class StatisticsDBBase extends SqliteDBBase {
           platforms.facebook,
           platforms.instagram,
           platforms.tiktok,
+          platforms.youtube,
+          platforms.xiaoheihe,
+          platforms.netease,
           new Date().toISOString()
         ]
       )
@@ -624,7 +647,10 @@ export class StatisticsDBBase extends SqliteDBBase {
         hongguo: await this.getPlatformTotalParses('hongguo'),
         facebook: await this.getPlatformTotalParses('facebook'),
         instagram: await this.getPlatformTotalParses('instagram'),
-        tiktok: await this.getPlatformTotalParses('tiktok')
+        tiktok: await this.getPlatformTotalParses('tiktok'),
+        youtube: await this.getPlatformTotalParses('youtube'),
+        xiaoheihe: await this.getPlatformTotalParses('xiaoheihe'),
+        netease: await this.getPlatformTotalParses('netease')
       }
     }
   }
@@ -660,6 +686,7 @@ export class StatisticsDBBase extends SqliteDBBase {
 
     let videoCount = 0
     let audioCount = 0
+    let imageCount = 0
     let videoDurationMs = 0
     let audioDurationMs = 0
     let durationSamples = 0
@@ -669,6 +696,7 @@ export class StatisticsDBBase extends SqliteDBBase {
 
     for (const record of records) {
       if (record.kind === 'audio') audioCount += 1
+      else if (record.kind === 'image') imageCount += 1
       else videoCount += 1
 
       if (record.durationMs !== undefined) {
@@ -688,15 +716,16 @@ export class StatisticsDBBase extends SqliteDBBase {
     const hasProcessing = typeof processingMs === 'number' && Number.isFinite(processingMs) && processingMs >= 0
     await this.runQuery(
       `INSERT INTO MediaMetrics (
-         groupId, platform, mediaCount, videoCount, audioCount,
+         groupId, platform, mediaCount, videoCount, audioCount, imageCount,
          videoDurationMs, audioDurationMs, durationSamples, maxDurationMs,
          totalBytes, bytesSamples, processingMs, processingSamples,
          successCount, failureCount, createdAt, updatedAt
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(groupId, platform) DO UPDATE SET
          mediaCount = mediaCount + excluded.mediaCount,
          videoCount = videoCount + excluded.videoCount,
          audioCount = audioCount + excluded.audioCount,
+         imageCount = imageCount + excluded.imageCount,
          videoDurationMs = videoDurationMs + excluded.videoDurationMs,
          audioDurationMs = audioDurationMs + excluded.audioDurationMs,
          durationSamples = durationSamples + excluded.durationSamples,
@@ -714,6 +743,7 @@ export class StatisticsDBBase extends SqliteDBBase {
         records.length,
         videoCount,
         audioCount,
+        imageCount,
         videoDurationMs,
         audioDurationMs,
         durationSamples,
@@ -776,12 +806,16 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
     hongguo: emptyPlatformSummary(),
     facebook: emptyPlatformSummary(),
     instagram: emptyPlatformSummary(),
-    tiktok: emptyPlatformSummary()
+    tiktok: emptyPlatformSummary(),
+    youtube: emptyPlatformSummary(),
+    xiaoheihe: emptyPlatformSummary(),
+    netease: emptyPlatformSummary()
   } satisfies Record<StatisticsPlatform, MediaMetricsPlatformSummary>
 
   let mediaCount = 0
   let videoCount = 0
   let audioCount = 0
+  let imageCount = 0
   let videoDurationMs = 0
   let audioDurationMs = 0
   let durationSamples = 0
@@ -798,6 +832,7 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
     mediaCount += row.mediaCount
     videoCount += row.videoCount
     audioCount += row.audioCount
+    imageCount += row.imageCount
     videoDurationMs += row.videoDurationMs
     audioDurationMs += row.audioDurationMs
     durationSamples += row.durationSamples
@@ -811,6 +846,7 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
     // 同一平台可能横跨多个群，累加而不是覆盖
     const platform = platforms[row.platform]
     platform.mediaCount += row.mediaCount
+    platform.imageCount += row.imageCount
     platform.totalDurationMs += row.videoDurationMs + row.audioDurationMs
     platform.durationSamples += row.durationSamples
     platform.totalBytes += row.totalBytes
@@ -826,6 +862,7 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
     mediaCount,
     videoCount,
     audioCount,
+    imageCount,
     totalDurationMs: videoDurationMs + audioDurationMs,
     videoDurationMs,
     audioDurationMs,
@@ -843,6 +880,7 @@ export const summarizeMediaMetrics = (rows: readonly MediaMetricsRow[]): MediaMe
 
 const emptyPlatformSummary = (): MediaMetricsPlatformSummary => ({
   mediaCount: 0,
+  imageCount: 0,
   totalDurationMs: 0,
   durationSamples: 0,
   totalBytes: 0

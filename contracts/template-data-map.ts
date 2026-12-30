@@ -58,6 +58,9 @@ import type { TikTokInfoData } from '../ktr/template/tiktok/info/components/type
 import type { XiaohongshuCommentData } from '../ktr/template/xiaohongshu/comment/components/types'
 import type { XiaohongshuNoteInfoData } from '../ktr/template/xiaohongshu/noteInfo/components/types'
 import type { XiaohongshuQrcodeImgData } from '../ktr/template/xiaohongshu/qrcodeImg/components/types'
+import type { YouTubeInfoData } from '../ktr/template/youtube/info/components/types'
+import type { XiaoHeiHeInfoData } from '../ktr/template/xiaoheihe/info/components/types'
+import type { NeteaseInfoData } from '../ktr/template/netease/info/components/types'
 import type { ReactTemplateRoute, TemplateDataMap } from '@/module/utils/react-template/types'
 import type { DataOf } from '@/template-sdk/index'
 
@@ -106,6 +109,9 @@ declare module '@/module/utils/react-template/types' {
     'statistics/global': GlobalStatisticsData
     'statistics/group': GroupStatisticsData
     'tiktok/info': TikTokInfoData
+    'youtube/info': YouTubeInfoData
+    'xiaoheihe/info': XiaoHeiHeInfoData
+    'netease/info': NeteaseInfoData
     'xiaohongshu/comment': XiaohongshuCommentData
     'xiaohongshu/noteInfo': XiaohongshuNoteInfoData
     'xiaohongshu/qrcodeImg': XiaohongshuQrcodeImgData
@@ -157,6 +163,9 @@ interface TemplateDefinitionMap {
   'statistics/global': typeof import('../ktr/template/statistics/global/index').default
   'statistics/group': typeof import('../ktr/template/statistics/group/index').default
   'tiktok/info': typeof import('../ktr/template/tiktok/info/index').default
+  'youtube/info': typeof import('../ktr/template/youtube/info/index').default
+  'xiaoheihe/info': typeof import('../ktr/template/xiaoheihe/info/index').default
+  'netease/info': typeof import('../ktr/template/netease/info/index').default
   'xiaohongshu/comment': typeof import('../ktr/template/xiaohongshu/comment/index').default
   'xiaohongshu/noteInfo': typeof import('../ktr/template/xiaohongshu/noteInfo/index').default
   'xiaohongshu/qrcodeImg': typeof import('../ktr/template/xiaohongshu/qrcodeImg/index').default

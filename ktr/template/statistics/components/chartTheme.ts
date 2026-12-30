@@ -145,11 +145,29 @@ export const PLATFORM_META: Record<StatisticsPlatform, PlatformMeta> = {
     nameEn: 'TikTok',
     logo: { light: '/image/tiktok/logo.svg', dark: '/image/tiktok/logo.svg' },
     color: { light: '#fe2c55', dark: '#ff6b8a' }
+  },
+  youtube: {
+    name: 'YouTube',
+    nameEn: 'YouTube',
+    logo: { light: '/image/youtube/logo.svg', dark: '/image/youtube/logo.svg' },
+    color: { light: '#ff0000', dark: '#ff4d4d' }
+  },
+  xiaoheihe: {
+    name: '小黑盒',
+    nameEn: 'XiaoHeiHe',
+    logo: { light: '/image/xiaoheihe/logo.svg', dark: '/image/xiaoheihe/logo.svg' },
+    color: { light: '#17181c', dark: '#f5f5f5' }
+  },
+  netease: {
+    name: '网易云音乐',
+    nameEn: 'NetEase',
+    logo: { light: '/image/netease/logo.svg', dark: '/image/netease/logo.svg' },
+    color: { light: '#c20c0c', dark: '#ff4d4d' }
   }
 }
 
 /** 平台展示顺序，多张图统一用它，避免各图排序不一致 */
-export const PLATFORM_ORDER: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok']
+export const PLATFORM_ORDER: StatisticsPlatform[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok', 'youtube', 'xiaoheihe', 'netease']
 
 /** 取平台品牌色 */
 export const platformColor = (platform: StatisticsPlatform, dark: boolean): string => PLATFORM_META[platform].color[dark ? 'dark' : 'light']

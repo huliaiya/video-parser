@@ -5,6 +5,7 @@ import { Networks } from '@/module/utils/Network/index'
 import { downloadVideo } from '@/module/utils/host/upload'
 import { Render } from '@/module/utils/render/Render'
 import { wasMessageSent } from '@/module/utils/primitives/send-result'
+import { fromMilliseconds, reportMedia } from '@/module/utils/statistics/media-metrics'
 import { runMediaTasks, VIDEO_DOWNLOAD_TIMEOUT_MS } from '@/module/utils/parse/media-tasks'
 import { parseSucceeded, parseUnresolved, type ParseAttempt } from '@/module/utils/parse/parse-outcome'
 import { vpLogger } from '@/module/utils/primitives/logger'
@@ -229,7 +230,10 @@ export class Facebook extends Base {
         // fbcdn 在容器 / 宿主侧直连不通，只能经插件自己的代理下载；把直链交给适配器会 ETIMEDOUT
         forceLocal: true
       })
-      if (sent) producedOutput = true
+      if (sent) {
+        producedOutput = true
+        reportMedia({ kind: 'video', durationMs: fromMilliseconds(video.durationMs) })
+      }
     }
 
     await runMediaTasks({

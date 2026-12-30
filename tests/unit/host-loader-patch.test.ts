@@ -333,7 +333,7 @@ describe('host loader patch', () => {
     expect(warn).toHaveBeenCalledOnce()
   })
 
-  it('passes a singleCD-free copy only for supported links', () => {
+  it('passes a cooldown-free copy only for supported links', () => {
     const loader = new FakeHostLoader()
     const result = install(loader)
     const groupCfg = { singleCD: 60000, groupCD: 3000, custom: 42 }
@@ -345,11 +345,11 @@ describe('host loader patch', () => {
 
     expect(result.installed).toBe(true)
     expect(loader.checkConfigs).toEqual([
-      { singleCD: 0, groupCD: 3000, custom: 42 },
+      { singleCD: 0, groupCD: 0, custom: 42 },
       groupCfg
     ])
     expect(loader.setConfigs).toEqual([
-      { singleCD: 0, groupCD: 3000, custom: 42 },
+      { singleCD: 0, groupCD: 0, custom: 42 },
       groupCfg
     ])
     expect(groupCfg).toEqual({ singleCD: 60000, groupCD: 3000, custom: 42 })
@@ -383,8 +383,8 @@ describe('host loader patch', () => {
     expect(loader.checkLimit(click, groupCfg)).toBe(true)
     loader.setLimit(click, groupCfg)
 
-    expect(loader.checkConfigs).toEqual([{ singleCD: 0, groupCD: 3000, custom: 42 }])
-    expect(loader.setConfigs).toEqual([{ singleCD: 0, groupCD: 3000, custom: 42 }])
+    expect(loader.checkConfigs).toEqual([{ singleCD: 0, groupCD: 0, custom: 42 }])
+    expect(loader.setConfigs).toEqual([{ singleCD: 0, groupCD: 0, custom: 42 }])
     expect(loader.checkConfigs[0]).not.toBe(groupCfg)
     expect(groupCfg).toEqual({ singleCD: 60000, groupCD: 3000, custom: 42 })
   })
@@ -409,7 +409,7 @@ describe('host loader patch', () => {
     loader.checkLimit(event(true), { singleCD: 60000 })
 
     expect(linkMocks.hasSupportedLinkInEvent).toHaveBeenCalledOnce()
-    expect(loader.checkConfigs).toEqual([{ singleCD: 0 }])
+    expect(loader.checkConfigs).toEqual([{ singleCD: 0, groupCD: 0 }])
   })
 
   it('选集判定抛错时退回原配置，不炸分发', () => {
@@ -438,15 +438,12 @@ describe('host loader patch', () => {
     expect(loader.singleCD).toEqual({ 'group.user': true })
   })
 
-  it('keeps the original mute, groupCD and msgThrottle checks', () => {
+  it('keeps the original mute, msgThrottle and blacklist checks', () => {
     const loader = new FakeHostLoader()
     install(loader)
     const supported = event(true)
 
     expect(loader.checkLimit({ ...supported, muted: true }, { singleCD: 10 })).toBe(false)
-    loader.groupCD.group = true
-    expect(loader.checkLimit(supported, { singleCD: 10, groupCD: 10 })).toBe(false)
-    delete loader.groupCD.group
     loader.msgThrottle['bot:user:supported'] = true
     expect(loader.checkLimit(supported, { singleCD: 10 })).toBe(false)
   })

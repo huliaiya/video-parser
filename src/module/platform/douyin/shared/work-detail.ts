@@ -10,6 +10,7 @@ import { Networks } from '@/module/utils/Network/index'
 import { AmagiError } from '@/module/utils/amagi/soft-error'
 import { vpLogger } from '@/module/utils/primitives/logger'
 import { isRecord } from '@/module/utils/primitives/record'
+import { fetchDouyinWorkDetailBySSR } from './ssr-detail'
 
 const DOUYIN_DETAIL_URL = 'https://www.douyin.com/aweme/v1/web/aweme/detail/'
 
@@ -79,7 +80,12 @@ export const fetchDouyinWorkDetail = async (
     if (!isDouyinSignatureRefused(error)) throw error
     vpLogger.warn(`[抖音] parseWork 签名被拒，改用手机网页版免签名接口兜底: aweme_id=${awemeId}`)
     const fallback = await fetchDouyinWorkDetailByMobileWeb(awemeId)
-    if (!fallback) throw error
-    return fallback
+    if (fallback) return fallback
+    const ssr = await fetchDouyinWorkDetailBySSR(awemeId)
+    if (ssr) {
+      vpLogger.warn(`[抖音] 手机网页版也取不到，改用 SSR 分享页兜底（免 Cookie）: aweme_id=${awemeId}`)
+      return ssr
+    }
+    throw error
   }
 }

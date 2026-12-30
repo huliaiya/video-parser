@@ -231,6 +231,21 @@ export const GroupStatistics: React.FC<PosterProps<GroupStatisticsData>> = (prop
       name: PLATFORM_META.tiktok.name,
       logo: platformLogo('tiktok', dark),
       color: platformColor('tiktok', dark)
+    },
+    youtube: {
+      name: PLATFORM_META.youtube.name,
+      logo: platformLogo('youtube', dark),
+      color: platformColor('youtube', dark)
+    },
+    xiaoheihe: {
+      name: PLATFORM_META.xiaoheihe.name,
+      logo: platformLogo('xiaoheihe', dark),
+      color: platformColor('xiaoheihe', dark)
+    },
+    netease: {
+      name: PLATFORM_META.netease.name,
+      logo: platformLogo('netease', dark),
+      color: platformColor('netease', dark)
     }
   }
 

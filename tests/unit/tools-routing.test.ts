@@ -35,6 +35,9 @@ const configMock = vi.hoisted(() => ({
   facebook: { switch: true },
   instagram: { switch: true },
   tiktok: { switch: true },
+  youtube: { switch: true },
+  xiaoheihe: { switch: true },
+  netease: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -84,6 +87,18 @@ vi.mock('../../src/module/platform/instagram/index', () => ({
 vi.mock('../../src/module/platform/tiktok/index', () => ({
   TikTok: class {},
   GetTikTokLink: vi.fn(url => ({ outcome: 'succeeded', value: { url } }))
+}))
+vi.mock('../../src/module/platform/youtube/index', () => ({
+  YouTube: class {},
+  GetYouTubeID: vi.fn(url => ({ outcome: 'succeeded', value: { videoId: url } }))
+}))
+vi.mock('../../src/module/platform/xiaoheihe/index', () => ({
+  XiaoHeiHe: class {},
+  GetXiaoHeiHeID: vi.fn(url => ({ outcome: 'succeeded', value: { url } }))
+}))
+vi.mock('../../src/module/platform/netease/index', () => ({
+  Netease: class {},
+  GetNeteaseID: vi.fn(url => ({ outcome: 'succeeded', value: { url } }))
 }))
 vi.mock('../../src/module/platform/kuaishou/index', () => ({
   GetKuaishouID: doubles.getKuaishouID,
@@ -553,7 +568,7 @@ describe('tools 链接派发', () => {
 
 type RuleCarrier = { rule: Array<{ reg: RegExp, fnc: string }> }
 
-const PLATFORM_FNCS: readonly string[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok']
+const PLATFORM_FNCS: readonly string[] = ['douyin', 'bilibili', 'kuaishou', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok', 'youtube', 'xiaoheihe', 'netease']
 
 /**
  * 宿主按 `rule[]` 的数组顺序逐条 `reg.test(e.msg)`（TRSS-Yunzai d94cb7f8，lib/plugins/loader.js:299-305）。
@@ -653,7 +668,7 @@ describe('tools 平台开关语义', () => {
       const rules = await freshRules()
 
       expect(rules.filter(item => PLATFORM_FNCS.includes(item.fnc)).map(item => item.fnc))
-        .toEqual(['douyin', 'bilibili', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok'])
+        .toEqual(['douyin', 'bilibili', 'xiaohongshu', 'huisen', 'hongguo', 'facebook', 'instagram', 'tiktok', 'youtube', 'xiaoheihe', 'netease'])
     } finally {
       configMock.kuaishou.switch = true
     }

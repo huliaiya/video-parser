@@ -17,6 +17,7 @@ import type {
   HuisenConfig,
   InstagramConfig,
   KuaishouConfig,
+  NeteaseConfig,
   PluginConfigMap,
   ProxyConfig,
   PushlistConfig,
@@ -24,7 +25,9 @@ import type {
   ResolvedProxy,
   TikTokConfig,
   UploadConfig,
-  XiaohongshuConfig
+  XiaoHeiHeConfig,
+  XiaohongshuConfig,
+  YouTubeConfig
 } from '@/types/config'
 import YamlReader from './YamlReader'
 import Version from '@/module/utils/diagnostics/Version'
@@ -77,11 +80,14 @@ const CONFIG_NAMES: ConfigName[] = [
   'huisen',
   'instagram',
   'kuaishou',
+  'netease',
   'pushlist',
   'request',
   'tiktok',
   'upload',
-  'xiaohongshu'
+  'xiaoheihe',
+  'xiaohongshu',
+  'youtube'
 ]
 
 /**
@@ -302,6 +308,18 @@ export class Cfg {
 
   get tiktok (): TikTokConfig {
     return this.getDefOrConfig('tiktok')
+  }
+
+  get youtube (): YouTubeConfig {
+    return this.getDefOrConfig('youtube')
+  }
+
+  get xiaoheihe (): XiaoHeiHeConfig {
+    return this.getDefOrConfig('xiaoheihe')
+  }
+
+  get netease (): NeteaseConfig {
+    return this.getDefOrConfig('netease')
   }
 
   get request (): RequestConfig {

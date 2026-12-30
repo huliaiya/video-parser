@@ -17,6 +17,7 @@ export interface MediaMetricsView {
   mediaCount: number
   videoCount: number
   audioCount: number
+  imageCount: number
   /** 总时长毫秒（视频 + 音频） */
   totalDurationMs: number
   videoDurationMs: number
@@ -43,11 +44,13 @@ export interface MediaMetricsView {
 }
 
 /** 和 StatisticsPlatform 保持一致 */
-export type MediaMetricsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok'
+export type MediaMetricsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'xiaoheihe' | 'netease'
 
 /** 单个平台的媒体度量 */
 export interface MediaMetricsPlatformView {
   mediaCount: number
+  /** 图集作品里的图片张数 */
+  imageCount: number
   /** 总时长毫秒 */
   totalDurationMs: number
   /** 带到时长的条数。为 0 表示这个平台一条时长都没采到（不是「时长为 0」） */

@@ -441,7 +441,7 @@ describe('aggregateGlobal', () => {
         { groupId: 'g1', userId: 'u2', platform: 'bilibili', parseCount: 2, updatedAt: `${WINDOW_END}T08:00:00Z` }
       ],
       historyData: [
-        { date: WINDOW_END, totalParses: 6, douyin: 4, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0 }
+        { date: WINDOW_END, totalParses: 6, douyin: 4, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0, youtube: 0, xiaoheihe: 0, netease: 0 }
       ]
     }))
 
@@ -464,7 +464,7 @@ describe('aggregateGlobal', () => {
         { groupId: 'g1', userId: 'u1', platform: 'kuaishou', parseCount: 1, updatedAt: '2026-01-01T08:00:00Z' },
         { groupId: 'g1', userId: 'u1', platform: 'xiaohongshu', parseCount: 1, updatedAt: '2026-01-01T08:00:00Z' }
       ],
-      historyData: [{ date: '2026-03-15', totalParses: 6, douyin: 4, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0 }]
+      historyData: [{ date: '2026-03-15', totalParses: 6, douyin: 4, bilibili: 2, kuaishou: 0, xiaohongshu: 0, huisen: 0, hongguo: 0, facebook: 0, instagram: 0, tiktok: 0, youtube: 0, xiaoheihe: 0, netease: 0 }]
     }))
 
     expect(aggregated.trend).toHaveLength(30)

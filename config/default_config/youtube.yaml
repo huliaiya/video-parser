@@ -1,0 +1,5 @@
+# YouTube 解析开关，单独开关，受「视频解析工具总开关」影响
+switch: true
+
+# YouTube 解析提示，发送提示信息：“检测到 YouTube 链接，开始解析”
+tip: true

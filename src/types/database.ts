@@ -4,7 +4,7 @@ export interface RunResult {
   changes: number
 }
 
-export type StatisticsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok'
+export type StatisticsPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'xiaoheihe' | 'netease'
 
 /**
  * 解析出来的内容形态。
@@ -55,6 +55,9 @@ export interface ParseHistoryRow {
   facebook: number
   instagram: number
   tiktok: number
+  youtube: number
+  xiaoheihe: number
+  netease: number
   createdAt: string
 }
 
@@ -119,6 +122,9 @@ export interface GroupUserRankingRow {
   facebook: number
   instagram: number
   tiktok: number
+  youtube: number
+  xiaoheihe: number
+  netease: number
 }
 
 export interface GlobalStatisticsRow {
@@ -150,6 +156,8 @@ export interface MediaMetricsRow {
   mediaCount: number
   videoCount: number
   audioCount: number
+  /** 图集作品里的图片张数 */
+  imageCount: number
   /** 累计毫秒，已按平台单位归一（见 media-metrics.ts 的 fromSeconds / fromMilliseconds） */
   videoDurationMs: number
   audioDurationMs: number
@@ -180,6 +188,7 @@ export interface MediaMetricsSummary {
   mediaCount: number
   videoCount: number
   audioCount: number
+  imageCount: number
   /** 总时长毫秒（视频 + 音频） */
   totalDurationMs: number
   videoDurationMs: number
@@ -203,6 +212,8 @@ export interface MediaMetricsSummary {
 
 export interface MediaMetricsPlatformSummary {
   mediaCount: number
+  /** 图集作品里的图片张数 */
+  imageCount: number
   /** 总时长毫秒 */
   totalDurationMs: number
   /** 带到时长的条数。为 0 表示这个平台一条时长都没拿到（不是「时长为 0」） */

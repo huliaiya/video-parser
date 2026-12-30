@@ -127,6 +127,21 @@ vi.mock('../../src/module/platform/tiktok/index', () => ({
   TikTok: class {}
 }))
 
+vi.mock('../../src/module/platform/youtube/index', () => ({
+  GetYouTubeID: vi.fn(),
+  YouTube: class {}
+}))
+
+vi.mock('../../src/module/platform/xiaoheihe/index', () => ({
+  GetXiaoHeiHeID: vi.fn(),
+  XiaoHeiHe: class {}
+}))
+
+vi.mock('../../src/module/platform/netease/index', () => ({
+  GetNeteaseID: vi.fn(),
+  Netease: class {}
+}))
+
 vi.mock('../../src/module/utils/media/UploadRecord', () => ({ default: vi.fn() }))
 vi.mock('../../src/module/utils/host/upload', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/module/utils/host/upload')>()),

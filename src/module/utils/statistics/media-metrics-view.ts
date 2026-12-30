@@ -13,6 +13,7 @@ export interface MediaMetricsView {
   mediaCount: number
   videoCount: number
   audioCount: number
+  imageCount: number
   totalDurationMs: number
   videoDurationMs: number
   audioDurationMs: number
@@ -24,6 +25,7 @@ export interface MediaMetricsView {
   successRate?: number
   platforms: Record<StatisticsPlatform, {
     mediaCount: number
+    imageCount: number
     totalDurationMs: number
     durationSamples: number
     averageDurationMs?: number
@@ -43,6 +45,7 @@ export const buildMediaMetricsView = (summary: MediaMetricsSummary): MediaMetric
     mediaCount: summary.mediaCount,
     videoCount: summary.videoCount,
     audioCount: summary.audioCount,
+    imageCount: summary.imageCount,
     totalDurationMs: summary.totalDurationMs,
     videoDurationMs: summary.videoDurationMs,
     audioDurationMs: summary.audioDurationMs,
@@ -61,7 +64,10 @@ export const buildMediaMetricsView = (summary: MediaMetricsSummary): MediaMetric
       hongguo: { ...summary.platforms.hongguo },
       facebook: { ...summary.platforms.facebook },
       instagram: { ...summary.platforms.instagram },
-      tiktok: { ...summary.platforms.tiktok }
+      tiktok: { ...summary.platforms.tiktok },
+      youtube: { ...summary.platforms.youtube },
+      xiaoheihe: { ...summary.platforms.xiaoheihe },
+      netease: { ...summary.platforms.netease }
     }
   }
 }

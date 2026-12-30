@@ -36,6 +36,9 @@ const hongguoActionMock = vi.hoisted(() => vi.fn())
 const facebookActionMock = vi.hoisted(() => vi.fn())
 const instagramActionMock = vi.hoisted(() => vi.fn())
 const tiktokActionMock = vi.hoisted(() => vi.fn())
+const youtubeActionMock = vi.hoisted(() => vi.fn())
+const xiaoheiheActionMock = vi.hoisted(() => vi.fn())
+const neteaseActionMock = vi.hoisted(() => vi.fn())
 const recordParseMock = vi.hoisted(() => vi.fn())
 const recordMediaMetricsMock = vi.hoisted(() => vi.fn())
 const reactionStates = vi.hoisted(() => new Map<string, string[]>())
@@ -64,7 +67,10 @@ const workTypeRefs = vi.hoisted(() => ({
   hongguo: undefined as ParseWorkType | undefined,
   facebook: undefined as ParseWorkType | undefined,
   instagram: undefined as ParseWorkType | undefined,
-  tiktok: undefined as ParseWorkType | undefined
+  tiktok: undefined as ParseWorkType | undefined,
+  youtube: undefined as ParseWorkType | undefined,
+  xiaoheihe: undefined as ParseWorkType | undefined,
+  netease: undefined as ParseWorkType | undefined
 }))
 
 const config = vi.hoisted(() => ({
@@ -78,6 +84,9 @@ const config = vi.hoisted(() => ({
   facebook: { switch: true },
   instagram: { switch: true },
   tiktok: { switch: true },
+  youtube: { switch: true },
+  xiaoheihe: { switch: true },
+  netease: { switch: true },
   cookies: { douyin: '' }
 }))
 
@@ -214,6 +223,27 @@ vi.mock('../../src/module/platform/tiktok/index', () => ({
   GetTikTokLink: (url: string) => ({ outcome: 'succeeded', value: { url } })
 }))
 
+vi.mock('../../src/module/platform/youtube/index', () => ({
+  YouTube: vi.fn(function () {
+    return { parse: youtubeActionMock, get workType () { return workTypeRefs.youtube } }
+  }),
+  GetYouTubeID: (url: string) => ({ outcome: 'succeeded', value: { url } })
+}))
+
+vi.mock('../../src/module/platform/xiaoheihe/index', () => ({
+  XiaoHeiHe: vi.fn(function () {
+    return { parse: xiaoheiheActionMock, get workType () { return workTypeRefs.xiaoheihe } }
+  }),
+  GetXiaoHeiHeID: (url: string) => ({ outcome: 'succeeded', value: { url } })
+}))
+
+vi.mock('../../src/module/platform/netease/index', () => ({
+  Netease: vi.fn(function () {
+    return { parse: neteaseActionMock, get workType () { return workTypeRefs.netease } }
+  }),
+  GetNeteaseID: (url: string) => ({ outcome: 'succeeded', value: { url } })
+}))
+
 Object.assign(globalThis, { plugin: PluginContextDouble as unknown as typeof plugin })
 globalThis.logger = {
   debug: vi.fn(),
@@ -236,7 +266,10 @@ const parserConstructors = {
   hongguo: (await import('../../src/module/platform/hongguo/index')).Hongguo,
   facebook: (await import('../../src/module/platform/facebook/index')).Facebook,
   instagram: (await import('../../src/module/platform/instagram/index')).Instagram,
-  tiktok: (await import('../../src/module/platform/tiktok/index')).TikTok
+  tiktok: (await import('../../src/module/platform/tiktok/index')).TikTok,
+  youtube: (await import('../../src/module/platform/youtube/index')).YouTube,
+  xiaoheihe: (await import('../../src/module/platform/xiaoheihe/index')).XiaoHeiHe,
+  netease: (await import('../../src/module/platform/netease/index')).Netease
 }
 
 const createEvent = (userId: string, groupId = 'group-1') => ({
@@ -314,6 +347,9 @@ beforeEach(() => {
   workTypeRefs.hongguo = undefined
   workTypeRefs.facebook = undefined
   workTypeRefs.tiktok = undefined
+  workTypeRefs.youtube = undefined
+  workTypeRefs.xiaoheihe = undefined
+  workTypeRefs.netease = undefined
   getHuisenIDMock.mockReset()
   huisenActionMock.mockReset()
   getHuisenIDMock.mockResolvedValue(parseSucceeded({ itemId: 'hs-1' }))
@@ -328,6 +364,12 @@ beforeEach(() => {
   instagramActionMock.mockResolvedValue(parseSucceeded())
   tiktokActionMock.mockReset()
   tiktokActionMock.mockResolvedValue(parseSucceeded())
+  youtubeActionMock.mockReset()
+  youtubeActionMock.mockResolvedValue(parseSucceeded())
+  xiaoheiheActionMock.mockReset()
+  xiaoheiheActionMock.mockResolvedValue(parseSucceeded())
+  neteaseActionMock.mockReset()
+  neteaseActionMock.mockResolvedValue(parseSucceeded())
   recordLiveRoomMock.mockReset()
   recordLiveRoomMock.mockResolvedValue(true)
   resolveCardTitleMock.mockReset()

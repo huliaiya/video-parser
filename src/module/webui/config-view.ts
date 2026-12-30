@@ -248,6 +248,9 @@ export async function buildConfigView (deps: ConfigViewDeps = {}): Promise<WebCo
   const facebook = cfg.getDefOrConfig('facebook')
   const instagram = cfg.getDefOrConfig('instagram')
   const tiktok = cfg.getDefOrConfig('tiktok')
+  const youtube = cfg.getDefOrConfig('youtube')
+  const xiaoheihe = cfg.getDefOrConfig('xiaoheihe')
+  const netease = cfg.getDefOrConfig('netease')
   const pushlist = cfg.getDefOrConfig('pushlist')
 
   const pushDouyin = Array.isArray(pushlist.douyin) ? pushlist.douyin : []
@@ -300,6 +303,9 @@ export async function buildConfigView (deps: ConfigViewDeps = {}): Promise<WebCo
     facebook,
     instagram,
     tiktok,
+    youtube,
+    xiaoheihe,
+    netease,
     pushlist
   }
 

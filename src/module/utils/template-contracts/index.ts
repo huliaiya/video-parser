@@ -19,7 +19,10 @@ export const PLATFORM_LABELS: Readonly<Record<string, string>> = {
   hongguo: '红果短剧',
   facebook: 'Facebook',
   instagram: 'Instagram',
-  tiktok: 'TikTok'
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  xiaoheihe: '小黑盒',
+  netease: '网易云音乐'
 }
 
 /**

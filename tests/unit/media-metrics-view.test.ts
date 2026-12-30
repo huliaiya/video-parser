@@ -7,6 +7,7 @@ const platform = (
   overrides: Partial<MediaMetricsPlatformSummary> = {}
 ): MediaMetricsPlatformSummary => ({
   mediaCount: 0,
+  imageCount: 0,
   totalDurationMs: 0,
   durationSamples: 0,
   totalBytes: 0,
@@ -18,6 +19,7 @@ const summary = (overrides: Partial<MediaMetricsSummary> = {}): MediaMetricsSumm
   mediaCount: 0,
   videoCount: 0,
   audioCount: 0,
+  imageCount: 0,
   totalDurationMs: 0,
   videoDurationMs: 0,
   audioDurationMs: 0,
@@ -34,7 +36,10 @@ const summary = (overrides: Partial<MediaMetricsSummary> = {}): MediaMetricsSumm
     hongguo: platform(),
     facebook: platform(),
     instagram: platform(),
-    tiktok: platform()
+    tiktok: platform(),
+    youtube: platform(),
+    xiaoheihe: platform(),
+    netease: platform()
   },
   ...overrides
 })
@@ -93,7 +98,10 @@ describe('buildMediaMetricsView', () => {
         hongguo: platform(),
         facebook: platform(),
         instagram: platform(),
-        tiktok: platform()
+        tiktok: platform(),
+        youtube: platform(),
+        xiaoheihe: platform(),
+        netease: platform()
       }
     })
 

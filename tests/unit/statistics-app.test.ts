@@ -67,6 +67,7 @@ const emptyMedia = (): MediaMetricsSummary => ({
   mediaCount: 0,
   videoCount: 0,
   audioCount: 0,
+  imageCount: 0,
   totalDurationMs: 0,
   videoDurationMs: 0,
   audioDurationMs: 0,
@@ -75,15 +76,15 @@ const emptyMedia = (): MediaMetricsSummary => ({
   successCount: 0,
   failureCount: 0,
   platforms: {
-    douyin: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    bilibili: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    kuaishou: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    xiaohongshu: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    huisen: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    hongguo: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    facebook: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    instagram: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
-    tiktok: { mediaCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
+    douyin: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    bilibili: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    kuaishou: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    xiaohongshu: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    huisen: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    hongguo: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    facebook: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    instagram: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 },
+    tiktok: { mediaCount: 0, imageCount: 0, totalDurationMs: 0, durationSamples: 0, totalBytes: 0 }
   }
 })
 

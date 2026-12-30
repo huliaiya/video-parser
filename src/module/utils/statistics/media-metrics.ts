@@ -17,8 +17,8 @@ import { vpLogger } from '@/module/utils/primitives/logger'
  * 路由的路径不会凭空往统计里塞数据。
  */
 
-/** 媒体类型。音频是 `#BGM<n>` 那条路上传的语音 */
-export type MediaKind = 'video' | 'audio'
+/** 媒体类型。音频是 `#BGM<n>` 那条路上传的语音；图片是图集作品里的每张图 */
+export type MediaKind = 'video' | 'audio' | 'image'
 
 export interface MediaRecord {
   kind: MediaKind

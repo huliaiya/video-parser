@@ -3,7 +3,7 @@
  *
  * 分享短链（`/t/xxxx`、`vm.tiktok.com/...`）会 302 到作品页，页面内嵌的
  * `__UNIVERSAL_DATA_FOR_REHYDRATION__` 里 `webapp.video-detail.itemInfo.itemStruct`
- * 带着视频直链、封面、作者、互动数据与音乐信息。
+ * （移动端 SSR 页是 `webapp.reflow.video.detail`）带着视频直链、封面、作者、互动数据与音乐信息。
  *
  * 两个坑：
  * 1. 视频 CDN 与评论接口都认 `tt_chain_token` 这个 cookie，只带 UA 会 403 / 空响应，
@@ -15,6 +15,7 @@ import axios, { type AxiosRequestConfig } from 'axios'
 import type { AxiosResponse } from 'axios'
 import { Base } from '@/module/utils/host/Base'
 import Config, { resolveProxy } from '@/module/utils/config/Config'
+import { fromSeconds, reportMedia } from '@/module/utils/statistics/media-metrics'
 import { Networks } from '@/module/utils/Network/index'
 import { createConnectTunnelAgent, resolveConnectProxy } from '@/module/utils/Network/tunnel-agent'
 import { downloadVideo } from '@/module/utils/host/upload'
@@ -29,6 +30,8 @@ import type { ParseExecutionContext } from '@/module/utils/parse/ParseScheduler'
 import type { TikTokLinkData } from '@/module/platform/tiktok/getid'
 
 export const TIKTOK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36'
+/** 移动端 UA：`m.tiktok.com/v/<id>.html` 的 SSR 页只有移动端 UA 才拿得到完整数据 */
+export const TIKTOK_MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
 export const TIKTOK_REFERER = 'https://www.tiktok.com/'
 
 /** 评论接口一页最多给这么多条 */
@@ -36,6 +39,8 @@ const TIKTOK_COMMENT_PAGE_SIZE = 20
 
 /** 封面 / 头像体积上限：超过就当取不到，不往 payload 里塞巨型 base64 */
 const TIKTOK_IMAGE_MAX_BYTES = 8 * 1024 * 1024
+/** 图集最多发多少张：与抖音 / 小红书的图集上限对齐，避免几十张一次性刷屏 */
+const TIKTOK_GALLERY_MAX_IMAGES = 9
 
 /** 归一化后的 TikTok 视频信息 */
 export interface TikTokVideoInfo {
@@ -156,7 +161,11 @@ export const normalizeTikTokItem = (html: string, pageUrl = ''): TikTokVideoInfo
   if (!isRecord(data)) return undefined
 
   const scope = isRecord(data.__DEFAULT_SCOPE__) ? data.__DEFAULT_SCOPE__ : undefined
-  const detail = scope && isRecord(scope['webapp.video-detail']) ? scope['webapp.video-detail'] : undefined
+  const detail = scope && isRecord(scope['webapp.video-detail'])
+    ? scope['webapp.video-detail']
+    : scope && isRecord(scope['webapp.reflow.video.detail'])
+      ? scope['webapp.reflow.video.detail']
+      : undefined
   const itemInfo = detail && isRecord(detail.itemInfo) ? detail.itemInfo : undefined
   const item = itemInfo && isRecord(itemInfo.itemStruct) ? itemInfo.itemStruct : undefined
   if (!item) return undefined
@@ -280,13 +289,52 @@ export const fetchTikTokPage = async (url: string): Promise<TikTokPage | undefin
   }
 }
 
+/** 从作品链接里抽作品 id（短链没有 id，返回 undefined） */
+export const extractTikTokAwemeId = (url: string): string | undefined =>
+  url.match(/\/(?:video|photo)\/(\d{10,})/)?.[1]
+
+/**
+ * 移动端 SSR 页兜底：抓 `m.tiktok.com/v/<id>.html`，用移动端 UA 拿 `webapp.reflow.video.detail`。
+ * 桌面页改版后不再带 `webapp.video-detail`，抓页拿不到数据时靠这条兜底。
+ * @param awemeId 作品 id
+ * @returns 与 fetchTikTokPage 同形状；取不到时 undefined
+ */
+export const fetchTikTokSsrPage = async (awemeId: string): Promise<TikTokPage | undefined> => {
+  if (!/^\d{10,}$/.test(awemeId)) return undefined
+  try {
+    const response = await tiktokGet<string>(`https://m.tiktok.com/v/${awemeId}.html`, {
+      'User-Agent': TIKTOK_MOBILE_UA,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+      Referer: TIKTOK_REFERER
+    })
+    const html = typeof response.data === 'string' ? response.data : ''
+    if (html === '') return undefined
+    const finalUrl = String((response.request as { res?: { responseUrl?: string } } | undefined)?.res?.responseUrl ?? `https://m.tiktok.com/v/${awemeId}.html`)
+    return {
+      html,
+      finalUrl,
+      cookie: mergeCookieHeaders(cookieHeaderOf(response.headers?.['set-cookie']), configuredTikTokCookie())
+    }
+  } catch (error) {
+    vpLogger.warn('[TikTok] SSR 兜底页抓取失败', error)
+    return undefined
+  }
+}
+
 /** 抓取并解析 TikTok 作品 */
 export const fetchTikTokVideo = async (url: string): Promise<{ video: TikTokVideoInfo, cookie: string } | undefined> => {
   const page = await fetchTikTokPage(url)
-  if (!page) return undefined
-  const video = normalizeTikTokItem(page.html, page.finalUrl)
+  const direct = page ? normalizeTikTokItem(page.html, page.finalUrl) : undefined
+  if (direct && page) return { video: direct, cookie: page.cookie }
+
+  const awemeId = extractTikTokAwemeId(url) ?? (page ? extractTikTokAwemeId(page.finalUrl) : undefined)
+  if (!awemeId) return undefined
+  const ssr = await fetchTikTokSsrPage(awemeId)
+  if (!ssr) return undefined
+  const video = normalizeTikTokItem(ssr.html, ssr.finalUrl)
   if (!video) return undefined
-  return { video, cookie: page.cookie }
+  return { video, cookie: ssr.cookie }
 }
 
 const normalizeTikTokComment = (raw: unknown): TikTokCommentInfo | undefined => {
@@ -463,18 +511,40 @@ export class TikTok extends Base {
           // TikTok CDN 在容器 / 宿主侧直连不通，只能经插件自己的代理下载
           forceLocal: true
         })
-        if (sent) producedOutput = true
+        if (sent) {
+          producedOutput = true
+          reportMedia({ kind: 'video', durationMs: fromSeconds(video.duration) })
+        }
+      }
+      : undefined
+
+    // 图集作品：图片同样走插件网络层拉回并内联成 base64，宿主直连 TikTok CDN 拿不到
+    const sendImages = video.imageUrls.length > 0
+      ? async (signal: AbortSignal): Promise<void> => {
+        if (signal.aborted) return
+        const targets = video.imageUrls.slice(0, TIKTOK_GALLERY_MAX_IMAGES)
+        const dataUrls = await Promise.all(targets.map(async url => await fetchTikTokImageAsDataUrl(url)))
+        const segments = dataUrls
+          .filter(url => url !== '')
+          .map(url => segment.image(url))
+        if (segments.length === 0) return
+        const result = await this.e!.reply!(segments)
+        if (!signal.aborted && wasMessageSent(result)) {
+          producedOutput = true
+          for (let i = 0; i < segments.length; i += 1) reportMedia({ kind: 'image' })
+        }
       }
       : undefined
 
     await runMediaTasks({
       poster: sendInfo,
-      video: sendVideo
+      video: sendVideo,
+      image: sendImages
     }, {
       context,
       taskTimeoutMs: { video: VIDEO_DOWNLOAD_TIMEOUT_MS },
       onTaskFailure: ({ task, error }) => {
-        const taskLabel = task === 'video' ? '视频下载与发送' : '信息卡渲染与发送'
+        const taskLabel = task === 'video' ? '视频下载与发送' : task === 'image' ? '图集图片发送' : '信息卡渲染与发送'
         vpLogger.error(`[TikTok] ${taskLabel}任务失败`, error)
       }
     })

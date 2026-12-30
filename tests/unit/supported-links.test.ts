@@ -10,7 +10,10 @@ const config = vi.hoisted(() => ({
   hongguo: { switch: true as boolean | undefined },
   facebook: { switch: true as boolean | undefined },
   instagram: { switch: true as boolean | undefined },
-  tiktok: { switch: true as boolean | undefined }
+  tiktok: { switch: true as boolean | undefined },
+  youtube: { switch: true as boolean | undefined },
+  xiaoheihe: { switch: true as boolean | undefined },
+  netease: { switch: true as boolean | undefined }
 }))
 
 vi.mock('../../src/module/utils/config/Config', () => ({ default: config }))
@@ -32,7 +35,10 @@ import {
   HUISEN_HOST_SUFFIXES,
   INSTAGRAM_HOST_SUFFIXES, TIKTOK_HOST_SUFFIXES,
   KUAISHOU_HOST_SUFFIXES,
-  XIAOHONGSHU_HOST_SUFFIXES
+  XIAOHONGSHU_HOST_SUFFIXES,
+  YOUTUBE_HOST_SUFFIXES,
+  XIAOHEIHE_HOST_SUFFIXES,
+  NETEASE_HOST_SUFFIXES
 } from '@/module/platform/link-hosts'
 
 const allPlatforms = new Set<SupportedPlatform>([
@@ -213,9 +219,12 @@ describe('supported links', () => {
       'hongguo',
       'facebook',
       'instagram',
-      'tiktok'
+      'tiktok',
+      'youtube',
+      'xiaoheihe',
+      'netease'
     ])
-    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, FACEBOOK_HOST_SUFFIXES, INSTAGRAM_HOST_SUFFIXES, TIKTOK_HOST_SUFFIXES]
+    const hostSources = [DOUYIN_HOST_SUFFIXES, BILIBILI_HOST_SUFFIXES, KUAISHOU_HOST_SUFFIXES, XIAOHONGSHU_HOST_SUFFIXES, HUISEN_HOST_SUFFIXES, HONGGUO_HOST_SUFFIXES, FACEBOOK_HOST_SUFFIXES, INSTAGRAM_HOST_SUFFIXES, TIKTOK_HOST_SUFFIXES, YOUTUBE_HOST_SUFFIXES, XIAOHEIHE_HOST_SUFFIXES, NETEASE_HOST_SUFFIXES]
     expect(hostSources).toStrictEqual([
       ['douyin.com', 'iesdouyin.com', 'webcast.amemv.com', 'aweme.snssdk.com'],
       ['bilibili.com', 'b23.tv', 'bili2233.cn'],
@@ -225,7 +234,10 @@ describe('supported links', () => {
       ['novelquickapp.com'],
       ['facebook.com', 'fb.watch', 'fb.com'],
       ['instagram.com', 'instagr.am'],
-      ['tiktok.com']
+      ['tiktok.com'],
+      ['youtube.com', 'youtu.be', 'music.youtube.com', 'm.youtube.com'],
+      ['xiaoheihe.cn'],
+      ['music.163.com', 'y.163.com', '163cn.tv']
     ])
     SUPPORTED_PLATFORM_REGISTRY.forEach((item, index) => {
       expect(item.hosts, item.platform).toBe(hostSources[index])

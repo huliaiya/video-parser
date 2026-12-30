@@ -35,6 +35,7 @@ export const REACT_TEMPLATE_ROUTES = [
   'instagram/info',
   'kuaishou/comment',
   'kuaishou/qrcodeImg',
+  'netease/info',
   'other/changelog',
   'other/handlerError',
   'other/help',
@@ -48,9 +49,11 @@ export const REACT_TEMPLATE_ROUTES = [
   'statistics/global',
   'statistics/group',
   'tiktok/info',
+  'xiaoheihe/info',
   'xiaohongshu/comment',
   'xiaohongshu/noteInfo',
-  'xiaohongshu/qrcodeImg'
+  'xiaohongshu/qrcodeImg',
+  'youtube/info'
 ] as const
 
 const routeSet = new Set<string>(REACT_TEMPLATE_ROUTES)

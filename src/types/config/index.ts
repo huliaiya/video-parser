@@ -7,9 +7,12 @@ import type { HongguoConfig } from './hongguo'
 import type { HuisenConfig } from './huisen'
 import type { InstagramConfig } from './instagram'
 import type { KuaishouConfig } from './kuaishou'
+import type { NeteaseConfig } from './netease'
 import type { PushlistConfig } from './pushlist'
 import type { RequestConfig } from './request'
 import type { TikTokConfig } from './tiktok'
+import type { XiaoHeiHeConfig } from './xiaoheihe'
+import type { YouTubeConfig } from './youtube'
 import type { UploadConfig } from './upload'
 import type { XiaohongshuConfig } from './xiaohongshu'
 
@@ -29,9 +32,12 @@ export type { HongguoConfig } from './hongguo'
 export type { HuisenConfig } from './huisen'
 export type { InstagramConfig } from './instagram'
 export type { KuaishouConfig } from './kuaishou'
+export type { NeteaseConfig } from './netease'
 export type { BilibiliPushItem, DouyinPushItem, PushlistConfig } from './pushlist'
 export type { AmagiConfig, ProxyAuth, ProxyConfig, RequestConfig, ResolvedProxy } from './request'
 export type { TikTokConfig } from './tiktok'
+export type { XiaoHeiHeConfig } from './xiaoheihe'
+export type { YouTubeConfig } from './youtube'
 export type { UploadConfig } from './upload'
 export type { XiaohongshuConfig } from './xiaohongshu'
 
@@ -48,6 +54,9 @@ export interface PluginConfigMap {
   facebook: FacebookConfig
   instagram: InstagramConfig
   tiktok: TikTokConfig
+  youtube: YouTubeConfig
+  xiaoheihe: XiaoHeiHeConfig
+  netease: NeteaseConfig
   pushlist: PushlistConfig
   request: RequestConfig
   upload: UploadConfig
