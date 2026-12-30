@@ -150,6 +150,20 @@ const readImageUrls = (item: Record<string, unknown>): string[] => {
   return urls
 }
 
+const readDetailItem = (scope: Record<string, unknown>, detailKeys: string[]): Record<string, unknown> | undefined => {
+  for (const key of detailKeys) {
+    const detail = scope[key]
+    if (!isRecord(detail)) continue
+    const itemInfo = isRecord(detail.itemInfo) ? detail.itemInfo : undefined
+    const videoDetail = isRecord(detail.videoDetail) ? detail.videoDetail : undefined
+    const videoItemInfo = videoDetail && isRecord(videoDetail.itemInfo) ? videoDetail.itemInfo : undefined
+    for (const candidate of [itemInfo?.itemStruct, videoItemInfo?.itemStruct, detail.itemStruct]) {
+      if (isRecord(candidate)) return candidate
+    }
+  }
+  return undefined
+}
+
 /**
  * 把页面内嵌数据归一化成 TikTok 视频信息
  * @param html 作品页 HTML
@@ -161,13 +175,7 @@ export const normalizeTikTokItem = (html: string, pageUrl = ''): TikTokVideoInfo
   if (!isRecord(data)) return undefined
 
   const scope = isRecord(data.__DEFAULT_SCOPE__) ? data.__DEFAULT_SCOPE__ : undefined
-  const detail = scope && isRecord(scope['webapp.video-detail'])
-    ? scope['webapp.video-detail']
-    : scope && isRecord(scope['webapp.reflow.video.detail'])
-      ? scope['webapp.reflow.video.detail']
-      : undefined
-  const itemInfo = detail && isRecord(detail.itemInfo) ? detail.itemInfo : undefined
-  const item = itemInfo && isRecord(itemInfo.itemStruct) ? itemInfo.itemStruct : undefined
+  const item = scope ? readDetailItem(scope, ['webapp.video-detail', 'webapp.reflow.video.detail']) : undefined
   if (!item) return undefined
 
   const video = isRecord(item.video) ? item.video : undefined
@@ -293,6 +301,10 @@ export const fetchTikTokPage = async (url: string): Promise<TikTokPage | undefin
 export const extractTikTokAwemeId = (url: string): string | undefined =>
   url.match(/\/(?:video|photo)\/(\d{10,})/)?.[1]
 
+/** 图片作品的 `/photo/<id>` 页不内嵌作品数据，同 id 的 `/video/<id>` 页才带 `imagePost` */
+export const toTikTokVideoPageUrl = (url: string): string =>
+  url.replace(/\/photo\/(\d{10,})/, '/video/$1')
+
 /**
  * 移动端 SSR 页兜底：抓 `m.tiktok.com/v/<id>.html`，用移动端 UA 拿 `webapp.reflow.video.detail`。
  * 桌面页改版后不再带 `webapp.video-detail`，抓页拿不到数据时靠这条兜底。
@@ -328,7 +340,15 @@ export const fetchTikTokVideo = async (url: string): Promise<{ video: TikTokVide
   const direct = page ? normalizeTikTokItem(page.html, page.finalUrl) : undefined
   if (direct && page) return { video: direct, cookie: page.cookie }
 
-  const awemeId = extractTikTokAwemeId(url) ?? (page ? extractTikTokAwemeId(page.finalUrl) : undefined)
+  const resolvedUrl = page?.finalUrl || url
+  const videoPageUrl = toTikTokVideoPageUrl(resolvedUrl)
+  if (videoPageUrl !== resolvedUrl) {
+    const videoPage = await fetchTikTokPage(videoPageUrl)
+    const videoItem = videoPage ? normalizeTikTokItem(videoPage.html, videoPage.finalUrl) : undefined
+    if (videoItem && videoPage) return { video: videoItem, cookie: videoPage.cookie }
+  }
+
+  const awemeId = extractTikTokAwemeId(url) ?? extractTikTokAwemeId(resolvedUrl)
   if (!awemeId) return undefined
   const ssr = await fetchTikTokSsrPage(awemeId)
   if (!ssr) return undefined

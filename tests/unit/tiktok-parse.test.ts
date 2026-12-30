@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/module/utils/render/Render', () => ({ Render: vi.fn() }))
 
-import { mergeCookieHeaders, normalizeTikTokItem } from '../../src/module/platform/tiktok/parse/tiktok'
+import { mergeCookieHeaders, normalizeTikTokItem, toTikTokVideoPageUrl } from '../../src/module/platform/tiktok/parse/tiktok'
 import { GetTikTokLink } from '../../src/module/platform/tiktok/getid'
 
 const ITEM = {
@@ -126,9 +126,32 @@ describe('normalizeTikTokItem', () => {
     expect(info?.shareUrl).toBe('https://www.tiktok.com/@power306787878/video/7716064655793261845')
   })
 
+  it('reflow 作品详情在 videoDetail / 顶层两种深度下也能归一化', () => {
+    for (const reflow of [
+      { videoDetail: { itemInfo: { itemStruct: ITEM } } },
+      { itemStruct: ITEM }
+    ]) {
+      const html = `<!doctype html><html><body>
+<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({
+    __DEFAULT_SCOPE__: { 'webapp.reflow.video.detail': reflow }
+  })}</script>
+</body></html>`
+      expect(normalizeTikTokItem(html)?.id).toBe(ITEM.id)
+    }
+  })
+
   it('没有作品数据时返回 undefined', () => {
     expect(normalizeTikTokItem('<html><body>login</body></html>')).toBeUndefined()
     expect(normalizeTikTokItem('<!doctype html><html><body><script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">{bad json</script></body></html>')).toBeUndefined()
+  })
+})
+
+describe('toTikTokVideoPageUrl', () => {
+  it('图片作品链接改写到同 id 的 video 页，其余链接不变', () => {
+    expect(toTikTokVideoPageUrl('https://www.tiktok.com/@user/photo/7716064655793261845?_r=1'))
+      .toBe('https://www.tiktok.com/@user/video/7716064655793261845?_r=1')
+    expect(toTikTokVideoPageUrl('https://www.tiktok.com/@user/video/7716064655793261845'))
+      .toBe('https://www.tiktok.com/@user/video/7716064655793261845')
   })
 })
 

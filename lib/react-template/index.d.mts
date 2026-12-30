@@ -32,6 +32,7 @@ interface TemplateRegistry {
   'instagram/info': typeof import('../../ktr/template/instagram/info/index').default
   'kuaishou/comment': typeof import('../../ktr/template/kuaishou/comment/index').default
   'kuaishou/qrcodeImg': typeof import('../../ktr/template/kuaishou/qrcodeImg/index').default
+  'netease/info': typeof import('../../ktr/template/netease/info/index').default
   'other/changelog': typeof import('../../ktr/template/other/changelog/index').default
   'other/handlerError': typeof import('../../ktr/template/other/handlerError/index').default
   'other/help': typeof import('../../ktr/template/other/help/index').default
@@ -45,9 +46,11 @@ interface TemplateRegistry {
   'statistics/global': typeof import('../../ktr/template/statistics/global/index').default
   'statistics/group': typeof import('../../ktr/template/statistics/group/index').default
   'tiktok/info': typeof import('../../ktr/template/tiktok/info/index').default
+  'xiaoheihe/info': typeof import('../../ktr/template/xiaoheihe/info/index').default
   'xiaohongshu/comment': typeof import('../../ktr/template/xiaohongshu/comment/index').default
   'xiaohongshu/noteInfo': typeof import('../../ktr/template/xiaohongshu/noteInfo/index').default
   'xiaohongshu/qrcodeImg': typeof import('../../ktr/template/xiaohongshu/qrcodeImg/index').default
+  'youtube/info': typeof import('../../ktr/template/youtube/info/index').default
 }
 
 export type TemplatePath = keyof TemplateRegistry & string

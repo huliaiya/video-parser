@@ -38,7 +38,7 @@ interface HelpPlatformConfig {
 }
 
 /** 拥有帮助条目的平台配置节 */
-type HelpPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok'
+type HelpPlatform = 'douyin' | 'bilibili' | 'kuaishou' | 'xiaohongshu' | 'huisen' | 'hongguo' | 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'xiaoheihe' | 'netease'
 
 const ConfigSafe = (name: HelpPlatform): HelpPlatformConfig | null => {
   try {
@@ -70,6 +70,9 @@ const enabledPlatforms = (): string => {
   if (ConfigSafe('facebook')?.switch) names.push('Facebook')
   if (ConfigSafe('instagram')?.switch) names.push('Instagram')
   if (ConfigSafe('tiktok')?.switch) names.push('TikTok')
+  if (ConfigSafe('youtube')?.switch) names.push('YouTube')
+  if (ConfigSafe('xiaoheihe')?.switch) names.push('小黑盒')
+  if (ConfigSafe('netease')?.switch) names.push('网易云音乐')
   return names.length > 0 ? `支持「${names.join('」「')}」` : '暂无可用平台'
 }
 

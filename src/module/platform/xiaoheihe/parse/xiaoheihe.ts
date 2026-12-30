@@ -187,8 +187,8 @@ export class XiaoHeiHe extends Base {
         title: post!.title || post!.description || '小黑盒帖子',
         author: post!.author,
         authorAvatar: post!.authorAvatar,
-        description: post!.text || post!.description,
-        imageCount: post!.images.length,
+        text: post!.text || post!.description,
+        images: post!.images.slice(0, 9),
         url: post!.url
       })
       const result = await this.e!.reply!(img)

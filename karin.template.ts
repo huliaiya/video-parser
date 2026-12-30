@@ -116,7 +116,7 @@ const fontLinkPlugin = () => ({
  */
 const escapeReplacementCharPlugin = () => ({
   name: 'vp-escape-replacement-char',
-  writeBundle: options => {
+  writeBundle: (options: { dir?: string }) => {
     const file = join(options.dir ?? 'lib/react-template', 'index.mjs')
     if (!existsSync(file)) return
     const code = readFileSync(file, 'utf8')
