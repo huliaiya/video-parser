@@ -31,8 +31,10 @@ const isIgnoredByGit = (path: string): boolean => spawnSync(
 ).status === 0
 
 describe('React template distribution contract', () => {
-  it('ignores root-level generated build directories but tracks the test tree', () => {
-    expect(isIgnoredByGit('lib/__gitignore_contract__.js')).toBe(true)
+  it('tracks lib/ and keeps ignoring ephemeral build directories', () => {
+    // lib/ 是运行时真正加载的产物：被忽略期间新增平台模块漏提交过，导致更新后插件加载失败。
+    expect(isIgnoredByGit('lib/__gitignore_contract__.js')).toBe(false)
+    expect(isIgnoredByGit('webadapter/vp.html')).toBe(false)
     expect(isIgnoredByGit('.generated/__gitignore_contract__.ts')).toBe(true)
     expect(isIgnoredByGit('.ktr/standalone-entry.ts')).toBe(true)
 

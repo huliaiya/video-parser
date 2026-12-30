@@ -546,7 +546,7 @@ export class TikTok extends Base {
         const dataUrls = await Promise.all(targets.map(async url => await fetchTikTokImageAsDataUrl(url)))
         const segments = dataUrls
           .filter(url => url !== '')
-          .map(url => segment.image(url))
+          .map(url => segment.image(url.replace(/^data:image\/[^;]+;base64,/, 'base64://')))
         if (segments.length === 0) return
         const result = await this.e!.reply!(segments)
         if (!signal.aborted && wasMessageSent(result)) {
