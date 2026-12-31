@@ -5,6 +5,7 @@ import { downloadVideo } from '@/module/utils/host/upload'
 import { Render } from '@/module/utils/render/Render'
 import { wasMessageSent } from '@/module/utils/primitives/send-result'
 import { runMediaTasks, VIDEO_DOWNLOAD_TIMEOUT_MS } from '@/module/utils/parse/media-tasks'
+import { reportMedia } from '@/module/utils/statistics/media-metrics'
 import { parseSucceeded, parseUnresolved, type ParseAttempt } from '@/module/utils/parse/parse-outcome'
 import { vpLogger } from '@/module/utils/primitives/logger'
 import { huisenCommentLimit } from '@/module/platform/common/comment-limit'
@@ -96,6 +97,7 @@ export class HuiSen extends Base {
 
     this.workType = 'video'
 
+    const itemId = feed.itemId || data.itemId
     const commentLimit = huisenCommentLimit()
     const wantComment = Config.huisen.comment !== false && commentLimit > 0
     let producedOutput = false
@@ -112,10 +114,15 @@ export class HuiSen extends Base {
           Referer: HUISEN_REFERER
         },
         candidates: videoUrls,
-        resource: `huisen:${feed.itemId || data.itemId}:video`,
+        resource: `huisen:${itemId}:video`,
         signal
       })
-      if (sent) producedOutput = true
+      if (sent) {
+        producedOutput = true
+        reportMedia({ kind: 'video' })
+      } else if (!signal.aborted) {
+        vpLogger.warn(`[回森] 视频发送失败：downloadVideo 返回 false（itemId=${itemId}，候选地址数=${videoUrls.length}）`)
+      }
     }
 
     const sendComment = wantComment
@@ -131,6 +138,7 @@ export class HuiSen extends Base {
           likeCount: Number(feed.likeCnt) || 0,
           viewCount: Number(feed.viewCnt) || 0,
           danmuCount: Number(feed.danmuCnt) || 0,
+          shareCount: Number(feed.shareCnt) || 0,
           share_url: `https://h5.getkwai.com/html/mulight-web/share/video/index.html?itemId=${data.itemId}`,
           CommentsData: comments
         })
@@ -149,7 +157,7 @@ export class HuiSen extends Base {
       taskTimeoutMs: { video: VIDEO_DOWNLOAD_TIMEOUT_MS },
       onTaskFailure: ({ task, error }) => {
         const taskLabel = task === 'video' ? '视频下载与发送' : '评论图渲染与发送'
-        vpLogger.error(`[回森] ${taskLabel}任务失败`, error)
+        vpLogger.error(`[回森] ${taskLabel}任务失败（itemId=${itemId}）`, error)
       }
     })
 

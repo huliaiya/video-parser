@@ -15,6 +15,7 @@ export const huisenCommentBasic: HuisenCommentData = {
   likeCount: 1164,
   viewCount: 26907,
   danmuCount: 2029,
+  shareCount: 87,
   share_url: 'https://h5.getkwai.com/html/mulight-web/share/video/index.html?itemId=930608960970054329&st=6dd3b1a7f7e0a0c3',
   CommentsData: [
     {

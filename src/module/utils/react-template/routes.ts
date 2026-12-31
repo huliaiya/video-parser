@@ -30,6 +30,7 @@ export const REACT_TEMPLATE_ROUTES = [
   'douyin/userlist',
   'douyin/video-work',
   'facebook/info',
+  'hongguo/comment',
   'hongguo/info',
   'huisen/comment',
   'instagram/info',

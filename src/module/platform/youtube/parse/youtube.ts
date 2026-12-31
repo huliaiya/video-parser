@@ -5,6 +5,7 @@ import { downloadVideo } from '@/module/utils/host/upload'
 import { Render } from '@/module/utils/render/Render'
 import { wasMessageSent } from '@/module/utils/primitives/send-result'
 import { runMediaTasks, VIDEO_DOWNLOAD_TIMEOUT_MS } from '@/module/utils/parse/media-tasks'
+import { fromSeconds, reportMedia } from '@/module/utils/statistics/media-metrics'
 import { parseSucceeded, parseUnresolved, type ParseAttempt } from '@/module/utils/parse/parse-outcome'
 import { vpLogger } from '@/module/utils/primitives/logger'
 import { isRecord } from '@/module/utils/primitives/record'
@@ -238,7 +239,10 @@ export class YouTube extends Base {
         }, {
           forceLocal: true
         })
-        if (sent) producedOutput = true
+        if (sent) {
+          producedOutput = true
+          reportMedia({ kind: 'video', durationMs: fromSeconds(video.durationSeconds) })
+        }
       }
       : undefined
 

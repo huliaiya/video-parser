@@ -33,6 +33,7 @@ const expectedRoutes = [
   'douyin/userlist',
   'douyin/video-work',
   'facebook/info',
+  'hongguo/comment',
   'hongguo/info',
   'huisen/comment',
   'instagram/info',
@@ -80,7 +81,7 @@ const discoverTemplateRoutes = (directory: string): string[] => readdirSync(dire
 describe('React template route registry', () => {
   it('freezes the complete upstream route set in deterministic order', () => {
     expect(REACT_TEMPLATE_ROUTES).toEqual(expectedRoutes)
-    expect(REACT_TEMPLATE_ROUTES).toHaveLength(49)
+    expect(REACT_TEMPLATE_ROUTES).toHaveLength(50)
     expect([...REACT_TEMPLATE_ROUTES].sort((left, right) => left.localeCompare(right, 'en')))
       .toEqual(REACT_TEMPLATE_ROUTES)
   })

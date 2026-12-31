@@ -127,6 +127,13 @@ describe('群统计海报', () => {
     expect(await render(groupFull)).toContain('媒体统计')
     expect(await render(groupMinimal)).not.toContain('媒体统计')
   })
+
+  it('没有时长的图片平台也展示图片数', async () => {
+    const data = structuredClone(groupFull)
+    const platform = data.mediaMetrics!.platforms.xiaoheihe
+    Object.assign(platform, { mediaCount: 3, imageCount: 17, durationSamples: 0, totalDurationMs: 0 })
+    expect(await render(data)).toContain('图片 17 张')
+  })
 })
 
 /**

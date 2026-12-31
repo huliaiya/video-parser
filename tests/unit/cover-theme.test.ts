@@ -146,6 +146,16 @@ describe('resolveRenderTheme', () => {
     expect(networksMock.construct).not.toHaveBeenCalled()
   })
 
+  it('keeps every comment poster on the light theme regardless of the configured theme', async () => {
+    for (const theme of [0, 2, 3]) {
+      configMock.app.Theme = theme
+      for (const route of ['bilibili/comment', 'douyin/comment', 'hongguo/comment', 'huisen/comment', 'kuaishou/comment', 'xiaohongshu/comment']) {
+        await expect(resolveRenderTheme(route, data)).resolves.toBe(false)
+      }
+    }
+    expect(networksMock.construct).not.toHaveBeenCalled()
+  })
+
   it('picks dark for a black cover and light for a white cover', async () => {
     configMock.app.Theme = 3
     networksMock.getData.mockResolvedValueOnce(toArrayBuffer(makePng(4, 4, 4, [0, 0, 0, 255])))

@@ -62,11 +62,12 @@ const HuisenInfoHeader: React.FC<HuisenCommentData> = (props) => {
         >
           {props.title}
         </div>
-        <div className="mt-4 flex gap-8 text-[40px] text-foreground/70">
+        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 whitespace-nowrap text-[40px] text-foreground/70">
           <span>播放 {formatHuisenCount(props.viewCount)}</span>
           <span>点赞 {formatHuisenCount(props.likeCount)}</span>
           <span>评论 {formatHuisenCount(props.CommentLength)}</span>
           <span>弹幕 {formatHuisenCount(props.danmuCount)}</span>
+          <span>分享 {formatHuisenCount(props.shareCount)}</span>
         </div>
       </div>
     </div>

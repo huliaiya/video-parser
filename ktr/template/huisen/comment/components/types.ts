@@ -18,6 +18,8 @@ export interface HuisenCommentData {
   viewCount?: number
   /** 弹幕数量 */
   danmuCount?: number
+  /** 分享次数 */
+  shareCount?: number
   /** 分享链接 */
   share_url: string
   /** 评论数据 */

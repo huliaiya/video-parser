@@ -43,6 +43,9 @@ export const xiaohongshuCommentLimit = (): number =>
 export const huisenCommentLimit = (): number =>
   resolveCommentLimit(Config.huisen.numcomment, undefined)
 
+export const hongguoCommentLimit = (): number =>
+  resolveCommentLimit(Config.hongguo.numcomment, undefined)
+
 /** TikTok 只有 `numcomment` 这一个键，没有要兜的旧键，所以 legacy 位固定给 undefined */
 export const tiktokCommentLimit = (): number =>
   resolveCommentLimit(Config.tiktok.numcomment, undefined)

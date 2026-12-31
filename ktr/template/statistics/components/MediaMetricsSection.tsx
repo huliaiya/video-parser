@@ -78,16 +78,11 @@ export const MediaMetricsSection: React.FC<{
     pills.push({ label: '成功率', value: formatPercent(metrics.successRate) })
   }
 
-  /**
-   * 平台时长排行。
-   *
-   * 一条时长都没采到的平台整行跳过、全都没采到时整块跳过：那种情况下每条都是 0，
-   * 四根等长的空条只会让人以为「所有平台的视频都是 0 秒」。
-   */
+  // 图片和部分视频没有时长，排行统一按实际媒体条数计算。
   const platformRows = (Object.entries(metrics.platforms) as Array<[MediaMetricsPlatform, MediaMetricsPlatformView]>)
-    .filter(([, stat]) => stat.durationSamples > 0)
-    .sort((a, b) => b[1].totalDurationMs - a[1].totalDurationMs)
-  const maxPlatformDuration = Math.max(...platformRows.map(([, stat]) => stat.totalDurationMs), 0)
+    .filter(([, stat]) => stat.mediaCount > 0)
+    .sort((a, b) => b[1].mediaCount - a[1].mediaCount)
+  const maxCount = platformRows[0]?.[1].mediaCount ?? 1
 
   return (
     <div className="mb-40">
@@ -131,20 +126,20 @@ export const MediaMetricsSection: React.FC<{
       )}
 
       {platformRows.length > 0 && (
-        <div className="space-y-10">
+        <div className="grid grid-cols-2 gap-8">
           {platformRows.map(([platform, stat]) => {
             const config = platformConfig[platform]
             const total = formatDuration(stat.totalDurationMs)
-            const percentage = maxPlatformDuration > 0 ? (stat.totalDurationMs / maxPlatformDuration) * 100 : 0
+            const percentage = stat.mediaCount / maxCount * 100
 
             return (
-              <div key={platform} className="relative">
+              <div key={platform} className="relative rounded-3xl bg-surface-secondary p-8">
                 <div className="flex items-center gap-8 mb-4">
                   <img src={config.logo} alt={config.name} className="h-16 w-auto object-contain" />
                   <div className="flex-1">
                     <div className="text-3xl font-bold text-foreground">{config.name}</div>
                     <div className="text-2xl text-foreground/70">
-                      {stat.mediaCount} 条
+                      {stat.durationSamples > 0 ? `总时长 ${total.value}${total.unit}` : stat.imageCount > 0 ? `图片 ${stat.imageCount} 张` : '媒体数量'}
                       {stat.averageDurationMs !== undefined && (() => {
                         const avg = formatDuration(stat.averageDurationMs)
                         return ` · 均 ${avg.value}${avg.unit}`
@@ -153,14 +148,14 @@ export const MediaMetricsSection: React.FC<{
                   </div>
                   {/* 同上的折行保险：这一行左边是 `flex-1` 的平台名会先让出空间，数值这块现在不挤（实测 146.7px），但单位一旦被挤就同样会在 小/时 之间折行，shrink-0 让它整块保住宽度 */}
                   <div className="flex items-baseline gap-2 shrink-0">
-                    <div className="text-[3.5rem] font-bold text-foreground leading-none">{total.value}</div>
-                    <div className="text-3xl font-medium text-foreground/80 whitespace-nowrap">{total.unit}</div>
+                    <div className="text-[3.5rem] font-bold text-foreground leading-none">{stat.mediaCount}</div>
+                    <div className="text-3xl font-medium text-foreground/80 whitespace-nowrap">条</div>
                   </div>
                 </div>
-                <div className="relative h-12 bg-surface-secondary rounded-full overflow-hidden">
+                <div className="relative h-5 bg-foreground/10 rounded-full overflow-hidden">
                   <div
                     className="absolute inset-y-0 left-0 rounded-full"
-                    style={{ width: `${percentage}%`, backgroundColor: config.color }}
+                    style={{ width: `${percentage}%`, background: `linear-gradient(90deg, ${config.color}, color-mix(in srgb, ${config.color} 65%, white))`, minWidth: '4px' }}
                   />
                 </div>
               </div>

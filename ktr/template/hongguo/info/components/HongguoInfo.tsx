@@ -5,8 +5,12 @@ import { DefaultLayout } from '../../../components/DefaultLayout'
 import type { PosterProps } from '../../../types/ctx'
 import type { HongguoInfoData } from './types'
 
-const formatCount = (value: number): string =>
-  String(Math.max(0, Math.trunc(Number(value) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+const formatCount = (value: number): string => {
+  const count = Math.max(0, Math.trunc(Number(value) || 0))
+  if (count >= 100000000) return `${(count / 100000000).toFixed(1)}亿`
+  if (count >= 10000) return `${(count / 10000).toFixed(1)}万`
+  return String(count)
+}
 
 /**
  * 统计小卡
@@ -14,9 +18,9 @@ const formatCount = (value: number): string =>
  * @returns JSX元素
  */
 const StatItem: React.FC<{ icon: React.ReactNode, label: string, value: string }> = ({ icon, label, value }) => (
-  <div className="flex flex-1 items-center gap-5 rounded-3xl bg-surface/70 px-8 py-6">
-    <div className="text-primary">{icon}</div>
-    <div className="flex flex-col">
+  <div className="flex min-w-0 flex-1 items-center gap-5 rounded-3xl bg-surface/70 px-8 py-6">
+    <div className="shrink-0 text-primary">{icon}</div>
+    <div className="flex min-w-0 flex-col">
       <span className="text-[28px] text-muted">{label}</span>
       <span className="text-[42px] font-semibold text-foreground select-text">{value}</span>
     </div>
@@ -78,7 +82,7 @@ export const HongguoInfo: React.FC<PosterProps<HongguoInfoData>> = React.memo((p
                 </span>
               )}
             </div>
-            <div className="mt-8 flex gap-5">
+            <div className="mt-8 flex flex-wrap gap-5">
               <StatItem icon={<Flame size={52} />} label="热度" value={formatCount(data.popularity)} />
               <StatItem icon={<Play size={52} />} label="播放" value={formatCount(data.playCount)} />
               <StatItem icon={<Heart size={52} />} label="点赞" value={formatCount(data.likeCount)} />

@@ -1218,7 +1218,7 @@ export class vpTools extends plugin<'message'> {
     const url = firstPlatformLink('netease', e.msg)
     if (!url) return parseUnresolved(`消息里抽不出网易云音乐链接: ${e.msg}`)
     const startedAt = Date.now()
-    const linkAttempt = GetNeteaseID(url)
+    const linkAttempt = await GetNeteaseID(url)
     if (isParseUnresolved(linkAttempt)) return linkAttempt
     const netease = new Netease(e)
     const result = await netease.parse(linkAttempt.value, options.context)
